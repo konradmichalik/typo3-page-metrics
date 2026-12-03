@@ -1,0 +1,6 @@
+"pages"
+,"uid","pid","deleted","hidden","sys_language_uid","l10n_parent","slug","title"
+,1,0,0,0,0,0,"/","Home A"
+,2,1,0,0,0,0,"/contact","Contact A"
+,10,0,0,0,0,0,"/","Home B"
+,11,10,0,0,0,0,"/contact","Contact B"
