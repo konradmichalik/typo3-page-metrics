@@ -16,7 +16,7 @@ namespace KonradMichalik\Typo3PageMetrics\Command;
 use DateTimeImmutable;
 use KonradMichalik\Typo3PageMetrics\Configuration\{PageMetricsSiteConfiguration, SiteConfigurationReader};
 use KonradMichalik\Typo3PageMetrics\Domain\ValueObject\{DateRange, RecordReference, ResolvedUrl, UrlMetric};
-use KonradMichalik\Typo3PageMetrics\Import\RecordAggregate;
+use KonradMichalik\Typo3PageMetrics\Import\{PageAggregate, RecordAggregate};
 use KonradMichalik\Typo3PageMetrics\Persistence\{AnnotationRepository, DailyMetricsRepository, ImportStateRepository, RecordDailyMetricsRepository, UnresolvedUrlRepository};
 use KonradMichalik\Typo3PageMetrics\Provider\{AnnotationProviderInterface, MetricProviderInterface};
 use KonradMichalik\Typo3PageMetrics\Resolver\Resolver;
@@ -253,7 +253,7 @@ final class ImportCommand extends Command
         // run resumes past them and only --force would go back.
         $recordsByDay = $records->byDay();
 
-        foreach ($this->groupByDay($aggregated) as $rowsForDay) {
+        foreach ($aggregated->byDay() as $rowsForDay) {
             $day = $rowsForDay[0]['date']->format('Y-m-d');
             $recordsForDay = $recordsByDay[$day] ?? [];
 
@@ -314,12 +314,12 @@ final class ImportCommand extends Command
      * legitimately counts twice, once for the page (which means "this page
      * and what it renders below it") and once for the record.
      *
-     * @return array{0: array<string, array{pageUid: int, languageUid: int, date: DateTimeImmutable, metric: string, dimension: string, value: int}>, 1: ?DateTimeImmutable, 2: RecordAggregate}
+     * @return array{0: PageAggregate, 1: ?DateTimeImmutable, 2: RecordAggregate}
      */
     private function collectMetrics(Site $site, MetricProviderInterface $provider, PageMetricsSiteConfiguration $configuration, DateRange $range): array
     {
         $identifier = $provider->getIdentifier();
-        $aggregated = [];
+        $aggregated = new PageAggregate();
         $records = new RecordAggregate();
         $earliestWithData = null;
         $openDay = null;
@@ -389,9 +389,9 @@ final class ImportCommand extends Command
                 continue;
             }
 
-            $aggregated = $this->accumulate($aggregated, $result->pageUid, $result->languageUid, $urlMetric->date, $urlMetric->metric, $urlMetric->dimension ?? '', $urlMetric->value);
+            $aggregated->add($result->pageUid, $result->languageUid, $urlMetric->date, $urlMetric->metric, $urlMetric->dimension ?? '', $urlMetric->value);
 
-            $aggregated = $this->accumulateShares($aggregated, $result, $urlMetric, $isHeadline);
+            $this->accumulateShares($aggregated, $result, $urlMetric, $isHeadline);
 
             if (null !== $result->record) {
                 $records->add($result->record, $result->languageUid, $urlMetric->date, $urlMetric->metric, $urlMetric->dimension ?? '', $urlMetric->value);
@@ -415,26 +415,20 @@ final class ImportCommand extends Command
      * though nothing displays it yet (#85), because a dimension is not
      * backfillable: waiting for the display would leave the display able to
      * speak only for traffic imported after it landed.
-     *
-     * @param array<string, array{pageUid: int, languageUid: int, date: DateTimeImmutable, metric: string, dimension: string, value: int}> $aggregated
-     *
-     * @return array<string, array{pageUid: int, languageUid: int, date: DateTimeImmutable, metric: string, dimension: string, value: int}>
      */
-    private function accumulateShares(array $aggregated, ResolvedUrl $result, UrlMetric $urlMetric, bool $isHeadline): array
+    private function accumulateShares(PageAggregate $aggregated, ResolvedUrl $result, UrlMetric $urlMetric, bool $isHeadline): void
     {
         if (!$isHeadline) {
-            return $aggregated;
+            return;
         }
 
         if ($result->viaRedirect) {
-            $aggregated = $this->accumulate($aggregated, $result->pageUid, $result->languageUid, $urlMetric->date, $urlMetric->metric, self::VIA_REDIRECT_DIMENSION, $urlMetric->value);
+            $aggregated->add($result->pageUid, $result->languageUid, $urlMetric->date, $urlMetric->metric, self::VIA_REDIRECT_DIMENSION, $urlMetric->value);
         }
 
         if ($result->viaRouteEnhancer) {
-            $aggregated = $this->accumulate($aggregated, $result->pageUid, $result->languageUid, $urlMetric->date, $urlMetric->metric, self::VIA_ROUTE_ENHANCER_DIMENSION, $urlMetric->value);
+            $aggregated->add($result->pageUid, $result->languageUid, $urlMetric->date, $urlMetric->metric, self::VIA_ROUTE_ENHANCER_DIMENSION, $urlMetric->value);
         }
-
-        return $aggregated;
     }
 
     /**
@@ -445,27 +439,6 @@ final class ImportCommand extends Command
         foreach ($rows as $row) {
             $this->recordDailyMetricsRepository->upsert($row['record'], $row['languageUid'], $identifier, $row['date'], $row['metric'], $row['value'], $row['dimension']);
         }
-    }
-
-    /**
-     * Splits the run's aggregate into one batch per day, oldest day first,
-     * which is the unit importOneProviderForSite() commits in.
-     *
-     * @param array<string, array{pageUid: int, languageUid: int, date: DateTimeImmutable, metric: string, dimension: string, value: int}> $aggregated
-     *
-     * @return list<list<array{pageUid: int, languageUid: int, date: DateTimeImmutable, metric: string, dimension: string, value: int}>>
-     */
-    private function groupByDay(array $aggregated): array
-    {
-        $byDay = [];
-
-        foreach ($aggregated as $row) {
-            $byDay[$row['date']->format('Y-m-d')][] = $row;
-        }
-
-        ksort($byDay);
-
-        return array_values($byDay);
     }
 
     /**
@@ -510,32 +483,5 @@ final class ImportCommand extends Command
         $stored = $this->importStateRepository->getLastImportedDate($identifier, $site->getIdentifier());
 
         return null !== $stored && $stored > $cursor ? $stored : $cursor;
-    }
-
-    /**
-     * @param array<string, array{pageUid: int, languageUid: int, date: DateTimeImmutable, metric: string, dimension: string, value: int}> $aggregated
-     *
-     * @return array<string, array{pageUid: int, languageUid: int, date: DateTimeImmutable, metric: string, dimension: string, value: int}>
-     */
-    private function accumulate(array $aggregated, int $pageUid, int $languageUid, DateTimeImmutable $date, string $metric, string $dimension, int $value): array
-    {
-        $key = implode('|', [$date->format('Y-m-d'), $pageUid, $languageUid, $metric, $dimension]);
-
-        if (isset($aggregated[$key])) {
-            $aggregated[$key]['value'] += $value;
-
-            return $aggregated;
-        }
-
-        $aggregated[$key] = [
-            'pageUid' => $pageUid,
-            'languageUid' => $languageUid,
-            'date' => $date,
-            'metric' => $metric,
-            'dimension' => $dimension,
-            'value' => $value,
-        ];
-
-        return $aggregated;
     }
 }
