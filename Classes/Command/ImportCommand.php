@@ -30,6 +30,7 @@ use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Site\SiteFinder;
 
 use function count;
+use function preg_match;
 use function sprintf;
 
 /**
@@ -324,6 +325,12 @@ final class ImportCommand extends Command
         $openDay = null;
 
         foreach ($provider->fetch($site, $range) as $urlMetric) {
+            // Tracking data is attacker-submittable and the unresolved list links it.
+            // Match the raw string: parse_url() misses a scheme behind a leading space.
+            if (1 !== preg_match('~^https?://~i', $urlMetric->url)) {
+                continue;
+            }
+
             if (null === $earliestWithData || $urlMetric->date < $earliestWithData) {
                 $earliestWithData = $urlMetric->date;
             }

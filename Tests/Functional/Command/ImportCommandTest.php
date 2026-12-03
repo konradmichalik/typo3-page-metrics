@@ -107,6 +107,43 @@ final class ImportCommandTest extends FunctionalTestCase
         self::assertSame(1, $count);
     }
 
+    public function testUrlsThatAreNotHttpOrHttpsAreNeitherCountedNorRecorded(): void
+    {
+        // The leading space is stripped by the browser before it reads the scheme.
+        $today = new DateTimeImmutable('today');
+        $stub = new StubMetricProvider([
+            new UrlMetric('javascript://example.com/%0aalert(1)', $today, 'stub.hits', 1),
+            new UrlMetric('JavaScript://example.com/%0aalert(1)', $today, 'stub.hits', 1),
+            new UrlMetric(' javascript://example.com/%0aalert(1)', $today, 'stub.hits', 1),
+            new UrlMetric('data://example.com/about', $today, 'stub.hits', 1),
+            new UrlMetric('//example.com/about', $today, 'stub.hits', 1),
+        ]);
+
+        $this->runImport([$stub]);
+
+        $unresolved = (int) $this->get(ConnectionPool::class)
+            ->getQueryBuilderForTable('tx_typo3pagemetrics_unresolved')
+            ->count('uid')
+            ->from('tx_typo3pagemetrics_unresolved')
+            ->executeQuery()
+            ->fetchOne();
+
+        self::assertSame(0, $unresolved);
+        self::assertSame([$today->format('Y-m-d') => 0], $this->dailyMetricsRepository->dailySeries(2, 0, 'stub.hits', new DateRange($today, $today)));
+        self::assertNull($this->importStateRepository->getCoverage('stub', 'main'));
+    }
+
+    public function testAnUppercaseHttpsSchemeIsStillImported(): void
+    {
+        $today = new DateTimeImmutable('today');
+        $stub = new StubMetricProvider([new UrlMetric('HTTPS://example.com/about', $today, 'stub.hits', 5)]);
+
+        $this->runImport([$stub]);
+
+        $series = $this->dailyMetricsRepository->dailySeries(2, 0, 'stub.hits', new DateRange($today, $today));
+        self::assertSame([$today->format('Y-m-d') => 5], $series);
+    }
+
     public function testSecondRunOnTheSameDayReprocessesTodaysPartialData(): void
     {
         // Today is only ever marked as "last complete day minus one" (see
