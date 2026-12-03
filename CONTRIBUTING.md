@@ -41,6 +41,9 @@ ddev composer test:unit
 # Functional tests
 ddev composer test:functional
 
+# Unit tests, then functional tests
+ddev composer test
+
 # Both suites with merged code coverage (pcov is installed in the web image)
 ddev composer test:coverage
 ```

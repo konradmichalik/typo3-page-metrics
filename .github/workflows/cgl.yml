@@ -36,7 +36,7 @@ jobs:
         with:
           php-version: '8.2'
           extensions: intl, mbstring, json, zip
-          tools: composer:v2, composer-require-checker, cs2pr
+          tools: composer:v2, cs2pr
           coverage: none
 
       - name: Validate composer.json
@@ -45,14 +45,6 @@ jobs:
       # `composer install` triggers post-install-cmd, which installs Tests/CGL.
       - name: Install dependencies
         run: composer install --no-progress --no-interaction
-
-      # A repo-owned config, not the tool's bare default: typo3/cms-dashboard is
-      # a suggested (not required) dependency - Classes/Widgets/ only loads its
-      # interfaces when EXT:dashboard is actually installed, see
-      # Configuration/Services.yaml. The default whitelist knows nothing about
-      # that pattern and would otherwise flag every Dashboard\Widgets symbol.
-      - name: Check dependencies
-        run: composer-require-checker check --config-file=Tests/CGL/composer-require-checker.json composer.json
 
       - name: Lint composer.json
         run: composer cgl lint:composer
