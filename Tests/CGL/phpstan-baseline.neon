@@ -1,6 +1,14 @@
 parameters:
 	ignoreErrors:
 		-
+			# TYPO3 14.3.12 added the page context as third constructor argument, the
+			# locked 13.4 core does not know it. The test passes it only on cores that have PageContext.
+			message: '#^Class TYPO3\\CMS\\Backend\\Controller\\Event\\ModifyPageLayoutContentEvent constructor invoked with 3 parameters, 2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: ../Functional/EventListener/PageHeaderMetricsRendererTest.php
+
+		-
 			# typePerfect flags handleRequest()'s ServerRequestInterface parameter
 			# as "too wide" because today only the concrete TYPO3\CMS\Core\Http\
 			# ServerRequest ever flows through the backend AJAX route dispatcher.
