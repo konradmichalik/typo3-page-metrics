@@ -61,7 +61,7 @@ doing" without leaving the backend.
 ### Requirements
 
 - TYPO3 13.4 or 14.3
-- PHP 8.2 - 8.5
+- PHP 8.2 - 8.6
 - One of the supported providers: [Matomo](docs/providers/matomo.md),
   [GA4](docs/providers/ga4.md) or the [access log](docs/providers/accesslog.md)
 
