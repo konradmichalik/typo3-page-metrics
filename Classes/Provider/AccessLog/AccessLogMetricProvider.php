@@ -19,7 +19,7 @@ use KonradMichalik\Typo3PageMetrics\Analysis\Parser\{CombinedLogParser, LogLine}
 use KonradMichalik\Typo3PageMetrics\Analysis\Taxonomy\BotTaxonomy;
 use KonradMichalik\Typo3PageMetrics\Domain\Enum\{MetricGroup, MetricPolarity, MetricUnit};
 use KonradMichalik\Typo3PageMetrics\Domain\ValueObject\{DateRange, MetricDefinition, UrlMetric};
-use KonradMichalik\Typo3PageMetrics\Provider\MetricProviderInterface;
+use KonradMichalik\Typo3PageMetrics\Provider\DayOrderedMetricProviderInterface;
 use KonradMichalik\Typo3PageMetrics\Service\BotAgentDetailCollector;
 use RuntimeException;
 use TYPO3\CMS\Core\Site\Entity\Site;
@@ -97,7 +97,7 @@ use function strtolower;
  *
  * @author Konrad Michalik <hej@konradmichalik.dev>
  */
-final readonly class AccessLogMetricProvider implements MetricProviderInterface
+final readonly class AccessLogMetricProvider implements DayOrderedMetricProviderInterface
 {
     private const IDENTIFIER = 'accesslog';
 
