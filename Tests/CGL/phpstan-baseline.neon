@@ -121,3 +121,38 @@ parameters:
 			identifier: ergebnis.noNamedArgument
 			count: 10
 			path: ../../Tests/Unit/Analysis/Taxonomy/BotTaxonomyTest.php
+		-
+			# Read by the Fluid templates, which PHPStan does not follow.
+			identifier: shipmonk.deadProperty.neverRead
+			count: 10
+			path: ../../Classes/Domain/ValueObject/BeforeAfterComparison.php
+
+		-
+			# Read by the Fluid templates, which PHPStan does not follow.
+			identifier: shipmonk.deadProperty.neverRead
+			count: 6
+			path: ../../Classes/Domain/ValueObject/DayComparison.php
+
+		-
+			# Read by the Fluid templates, which PHPStan does not follow.
+			identifier: shipmonk.deadProperty.neverRead
+			count: 5
+			path: ../../Classes/Domain/ValueObject/DayMetricValue.php
+
+		-
+			# Read by the Fluid templates, which PHPStan does not follow.
+			identifier: shipmonk.deadProperty.neverRead
+			count: 1
+			path: ../../Classes/Domain/ValueObject/Insight.php
+
+		-
+			# Read by the Fluid templates, which PHPStan does not follow.
+			identifier: shipmonk.deadProperty.neverRead
+			count: 1
+			path: ../../Classes/Domain/ValueObject/TopPage.php
+
+		-
+			# Per-day row like AgentDailyAggregate::$date. The URL tables sum over days and do not read it.
+			identifier: shipmonk.deadProperty.neverRead
+			count: 1
+			path: ../../Classes/Analysis/Aggregate/UrlDailyAggregate.php

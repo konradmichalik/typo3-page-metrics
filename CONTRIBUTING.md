@@ -32,6 +32,10 @@ ddev cgl fix:php
 ddev cgl sca:php
 ```
 
+`sca:php` also reports unused code. Delete what is dead, mark public API with
+`@api` in its PHPDoc, and baseline a property only a Fluid template reads in
+`Tests/CGL/phpstan-baseline.neon` with the reason.
+
 ## Run tests
 
 ```bash

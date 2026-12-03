@@ -80,7 +80,7 @@ final readonly class TopPage
         public string $formattedValue,
         public ?int $deltaPercent,
         public TrendDirection $trend,
-        public MetricPolarity $polarity,
+        MetricPolarity $polarity,
         bool $previousPeriodCovered,
         public ?string $secondaryFormattedValue,
     ) {

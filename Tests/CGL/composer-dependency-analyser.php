@@ -16,10 +16,10 @@ use ShipMonk\ComposerDependencyAnalyser\Config\{Configuration, ErrorType};
 $root = __DIR__.'/../..';
 
 return (new Configuration())
-    // The root composer.json's autoload-dev maps the whole of Tests/ - which
-    // contains this directory's own vendor/ with the CGL toolchain. Deriving the
-    // scan paths from autoload would pull those ~6800 files in and report every
-    // library they use as a shadow dependency, so the paths are listed by hand.
+    // Tests/ contains this directory's own vendor/ with the CGL toolchain.
+    // Deriving the scan paths from a mapping of the whole of Tests/ would pull
+    // those ~6800 files in and report every library they use as a shadow
+    // dependency, so the paths are listed by hand.
     ->disableComposerAutoloadPathScan()
     ->addPathToScan($root.'/Classes', false)
     ->addPathToScan($root.'/Configuration', false)

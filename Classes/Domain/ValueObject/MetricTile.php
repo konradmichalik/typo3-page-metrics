@@ -18,6 +18,8 @@ use KonradMichalik\Typo3PageMetrics\Domain\Enum\{MetricPolarity, MetricUnit, Tre
 /**
  * MetricTile.
  *
+ * @api
+ *
  * @author Konrad Michalik <hej@konradmichalik.dev>
  */
 final readonly class MetricTile
