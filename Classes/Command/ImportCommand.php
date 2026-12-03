@@ -32,6 +32,7 @@ use TYPO3\CMS\Core\Site\SiteFinder;
 
 use function count;
 use function max;
+use function preg_match;
 use function sprintf;
 
 /**
@@ -345,6 +346,12 @@ final class ImportCommand extends Command
         $days = new DayTracker($identifier, $dayOrdered);
 
         foreach ($provider->fetch($site, $range) as $urlMetric) {
+            // Tracking data is attacker-submittable and the unresolved list links it.
+            // Match the raw string: parse_url() misses a scheme behind a leading space.
+            if (1 !== preg_match('~^https?://~i', $urlMetric->url)) {
+                continue;
+            }
+
             $openedDay = $days->observe($urlMetric->date);
 
             // The agent detail a provider hands the collector is bounded by
