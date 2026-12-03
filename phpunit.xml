@@ -4,6 +4,8 @@
          displayDetailsOnTestsThatTriggerWarnings="true"
          displayDetailsOnTestsThatTriggerNotices="true"
          displayDetailsOnSkippedTests="true"
+         failOnRisky="true"
+         failOnWarning="true"
          bootstrap="Tests/Unit/UnitTestsBootstrap.php"
          colors="true"
 >
