@@ -14,10 +14,9 @@ declare(strict_types=1);
 namespace KonradMichalik\Typo3PageMetrics\Widgets;
 
 use KonradMichalik\Typo3PageMetrics\Domain\ValueObject\SiteMetricsOverview;
-use KonradMichalik\Typo3PageMetrics\Service\SiteMetricsOverviewBuilder;
+use KonradMichalik\Typo3PageMetrics\Service\{AccessibleSiteFinder, SiteMetricsOverviewBuilder};
 use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Backend\View\BackendViewFactory;
-use TYPO3\CMS\Core\Site\SiteFinder;
 use TYPO3\CMS\Dashboard\Widgets\{AdditionalCssInterface, RequestAwareWidgetInterface, WidgetConfigurationInterface, WidgetInterface};
 
 /**
@@ -36,7 +35,7 @@ abstract class AbstractSiteMetricsWidget implements WidgetInterface, RequestAwar
     public function __construct(
         private readonly WidgetConfigurationInterface $configuration,
         private readonly SiteMetricsOverviewBuilder $overviewBuilder,
-        private readonly SiteFinder $siteFinder,
+        private readonly AccessibleSiteFinder $accessibleSiteFinder,
         private readonly BackendViewFactory $backendViewFactory,
     ) {}
 
@@ -95,7 +94,7 @@ abstract class AbstractSiteMetricsWidget implements WidgetInterface, RequestAwar
     {
         $result = [];
 
-        foreach ($this->siteFinder->getAllSites() as $site) {
+        foreach ($this->accessibleSiteFinder->getAccessibleSites() as $site) {
             $overview = $this->overviewBuilder->build($site, 0, $this->periodDays());
 
             if (!$overview->hasProvider) {

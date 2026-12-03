@@ -1,0 +1,5 @@
+"pages"
+,"uid","pid","deleted","hidden","sys_language_uid","l10n_parent","slug","title","doktype","perms_userid","perms_groupid","perms_user","perms_group","perms_everybody"
+,1,0,0,0,0,0,"/","Home A",1,1,0,31,0,1
+,10,0,0,0,0,0,"/","Home B",1,1,0,31,0,0
+,20,0,0,0,0,0,"/","Home C",1,1,0,31,0,1

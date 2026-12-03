@@ -13,12 +13,11 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3PageMetrics;
 
-use KonradMichalik\Typo3PageMetrics\Service\{AnnotationPayloadBuilder, DonutChartBuilder, InsightBuilder, PageMetricsViewDataBuilder, SiteMetricsOverviewBuilder, SparklineLabelProvider, TileStatBuilder};
+use KonradMichalik\Typo3PageMetrics\Service\{AccessibleSiteFinder, AnnotationPayloadBuilder, DonutChartBuilder, InsightBuilder, PageMetricsViewDataBuilder, SiteMetricsOverviewBuilder, SparklineLabelProvider, TileStatBuilder};
 use KonradMichalik\Typo3PageMetrics\Widgets\{AnnotationsWidget, InsightWidget, NotFoundPagesWidget, PageMetricsBreakdownWidget, PageMetricsChartWidget, PageMetricsWidget, TopPagesWidget, TrendWidget};
 use Symfony\Component\DependencyInjection\{ContainerBuilder, Reference};
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use TYPO3\CMS\Backend\View\BackendViewFactory;
-use TYPO3\CMS\Core\Site\SiteFinder;
 use TYPO3\CMS\Dashboard\WidgetRegistry;
 use TYPO3\CMS\Dashboard\Widgets\WidgetRendererInterface;
 
@@ -55,7 +54,7 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
     $services->set('dashboard.widget.pageMetricsInsight')
         ->class(InsightWidget::class)
         ->arg('$insightBuilder', new Reference(InsightBuilder::class))
-        ->arg('$siteFinder', new Reference(SiteFinder::class))
+        ->arg('$accessibleSiteFinder', new Reference(AccessibleSiteFinder::class))
         ->arg('$backendViewFactory', new Reference(BackendViewFactory::class))
         ->tag('dashboard.widget', [
             'identifier' => 'pageMetricsInsight',
@@ -71,7 +70,7 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
         $services->set('dashboard.widget.pageMetrics')
             ->class(PageMetricsWidget::class)
             ->arg('$viewDataBuilder', new Reference(PageMetricsViewDataBuilder::class))
-            ->arg('$siteFinder', new Reference(SiteFinder::class))
+            ->arg('$accessibleSiteFinder', new Reference(AccessibleSiteFinder::class))
             ->arg('$backendViewFactory', new Reference(BackendViewFactory::class))
             ->arg('$labelProvider', new Reference(SparklineLabelProvider::class))
             ->arg('$annotationPayloadBuilder', new Reference(AnnotationPayloadBuilder::class))
@@ -92,7 +91,7 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
             ->arg('$statBuilder', new Reference(TileStatBuilder::class))
             ->arg('$donutBuilder', new Reference(DonutChartBuilder::class))
             ->arg('$labelProvider', new Reference(SparklineLabelProvider::class))
-            ->arg('$siteFinder', new Reference(SiteFinder::class))
+            ->arg('$accessibleSiteFinder', new Reference(AccessibleSiteFinder::class))
             ->arg('$backendViewFactory', new Reference(BackendViewFactory::class))
             ->tag('dashboard.widget', [
                 'identifier' => 'pageMetricsBreakdown',
@@ -109,7 +108,7 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
         $services->set('dashboard.widget.pageMetricsChart')
             ->class(PageMetricsChartWidget::class)
             ->arg('$overviewBuilder', new Reference(SiteMetricsOverviewBuilder::class))
-            ->arg('$siteFinder', new Reference(SiteFinder::class))
+            ->arg('$accessibleSiteFinder', new Reference(AccessibleSiteFinder::class))
             ->arg('$backendViewFactory', new Reference(BackendViewFactory::class))
             ->arg('$labelProvider', new Reference(SparklineLabelProvider::class))
             ->arg('$annotationPayloadBuilder', new Reference(AnnotationPayloadBuilder::class))
@@ -126,7 +125,7 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
         $services->set('dashboard.widget.pageMetricsChartCompact')
             ->class(PageMetricsChartWidget::class)
             ->arg('$overviewBuilder', new Reference(SiteMetricsOverviewBuilder::class))
-            ->arg('$siteFinder', new Reference(SiteFinder::class))
+            ->arg('$accessibleSiteFinder', new Reference(AccessibleSiteFinder::class))
             ->arg('$backendViewFactory', new Reference(BackendViewFactory::class))
             ->arg('$labelProvider', new Reference(SparklineLabelProvider::class))
             ->arg('$annotationPayloadBuilder', new Reference(AnnotationPayloadBuilder::class))
@@ -145,7 +144,7 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
         $services->set('dashboard.widget.pageMetricsTopPages')
             ->class(TopPagesWidget::class)
             ->arg('$overviewBuilder', new Reference(SiteMetricsOverviewBuilder::class))
-            ->arg('$siteFinder', new Reference(SiteFinder::class))
+            ->arg('$accessibleSiteFinder', new Reference(AccessibleSiteFinder::class))
             ->arg('$backendViewFactory', new Reference(BackendViewFactory::class))
             ->tag('dashboard.widget', [
                 'identifier' => 'pageMetricsTopPages',
@@ -161,7 +160,7 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
     $services->set('dashboard.widget.pageMetricsNotFoundPages')
         ->class(NotFoundPagesWidget::class)
         ->arg('$overviewBuilder', new Reference(SiteMetricsOverviewBuilder::class))
-        ->arg('$siteFinder', new Reference(SiteFinder::class))
+        ->arg('$accessibleSiteFinder', new Reference(AccessibleSiteFinder::class))
         ->arg('$backendViewFactory', new Reference(BackendViewFactory::class))
         ->tag('dashboard.widget', [
             'identifier' => 'pageMetricsNotFoundPages',
@@ -177,7 +176,7 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
         $services->set('dashboard.widget.pageMetricsTrend')
             ->class(TrendWidget::class)
             ->arg('$overviewBuilder', new Reference(SiteMetricsOverviewBuilder::class))
-            ->arg('$siteFinder', new Reference(SiteFinder::class))
+            ->arg('$accessibleSiteFinder', new Reference(AccessibleSiteFinder::class))
             ->arg('$backendViewFactory', new Reference(BackendViewFactory::class))
             ->tag('dashboard.widget', [
                 'identifier' => 'pageMetricsTrend',
@@ -193,7 +192,7 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
     $services->set('dashboard.widget.pageMetricsAnnotations')
         ->class(AnnotationsWidget::class)
         ->arg('$overviewBuilder', new Reference(SiteMetricsOverviewBuilder::class))
-        ->arg('$siteFinder', new Reference(SiteFinder::class))
+        ->arg('$accessibleSiteFinder', new Reference(AccessibleSiteFinder::class))
         ->arg('$backendViewFactory', new Reference(BackendViewFactory::class))
         ->tag('dashboard.widget', [
             'identifier' => 'pageMetricsAnnotations',

@@ -14,13 +14,12 @@ declare(strict_types=1);
 namespace KonradMichalik\Typo3PageMetrics\Widgets;
 
 use KonradMichalik\Typo3PageMetrics\Domain\ValueObject\{DataFreshness, DonutChart, MetricTile, TileStats};
-use KonradMichalik\Typo3PageMetrics\Service\{DonutChartBuilder, PageMetricsViewDataBuilder, SiteMetricsOverviewBuilder, SparklineLabelProvider, TileStatBuilder};
+use KonradMichalik\Typo3PageMetrics\Service\{AccessibleSiteFinder, DonutChartBuilder, PageMetricsViewDataBuilder, SiteMetricsOverviewBuilder, SparklineLabelProvider, TileStatBuilder};
 use TYPO3\CMS\Backend\View\BackendViewFactory;
 use TYPO3\CMS\Core\Localization\LanguageService;
 use TYPO3\CMS\Core\Page\JavaScriptModuleInstruction;
 use TYPO3\CMS\Core\Settings\SettingDefinition;
 use TYPO3\CMS\Core\Site\Entity\Site;
-use TYPO3\CMS\Core\Site\SiteFinder;
 use TYPO3\CMS\Dashboard\Widgets\{AdditionalCssInterface, JavaScriptInterface, WidgetConfigurationInterface, WidgetContext, WidgetRendererInterface, WidgetResult};
 
 use function array_keys;
@@ -64,7 +63,7 @@ final readonly class PageMetricsBreakdownWidget implements WidgetRendererInterfa
         private TileStatBuilder $statBuilder,
         private DonutChartBuilder $donutBuilder,
         private SparklineLabelProvider $labelProvider,
-        private SiteFinder $siteFinder,
+        private AccessibleSiteFinder $accessibleSiteFinder,
         private BackendViewFactory $backendViewFactory,
     ) {}
 
@@ -76,7 +75,7 @@ final readonly class PageMetricsBreakdownWidget implements WidgetRendererInterfa
         // Every other machine metric is folded into the summary tile, so
         // findTile() would never find it.
         $availableMetrics = $this->overviewBuilder->availableMetrics(
-            $this->siteFinder->getAllSites(),
+            $this->accessibleSiteFinder->getAccessibleSites(),
             true,
             array_keys(PageMetricsViewDataBuilder::AGENT_DETAIL_METRICS),
         );
@@ -172,7 +171,7 @@ final readonly class PageMetricsBreakdownWidget implements WidgetRendererInterfa
     {
         $result = [];
 
-        foreach ($this->siteFinder->getAllSites() as $site) {
+        foreach ($this->accessibleSiteFinder->getAccessibleSites() as $site) {
             $viewData = $this->viewDataBuilder->build($site->getRootPageId(), 0, $period, false, false);
 
             if (!$viewData->hasPage || [] === $viewData->tiles) {

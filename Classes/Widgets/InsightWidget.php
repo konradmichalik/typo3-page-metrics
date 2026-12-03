@@ -14,10 +14,10 @@ declare(strict_types=1);
 namespace KonradMichalik\Typo3PageMetrics\Widgets;
 
 use KonradMichalik\Typo3PageMetrics\Domain\ValueObject\Insight;
-use KonradMichalik\Typo3PageMetrics\Service\InsightBuilder;
+use KonradMichalik\Typo3PageMetrics\Service\{AccessibleSiteFinder, InsightBuilder};
 use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Backend\View\BackendViewFactory;
-use TYPO3\CMS\Core\Site\{Entity\Site, SiteFinder};
+use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Dashboard\Widgets\{AdditionalCssInterface, RequestAwareWidgetInterface, WidgetConfigurationInterface, WidgetInterface};
 
 use function array_values;
@@ -60,7 +60,7 @@ final class InsightWidget implements WidgetInterface, RequestAwareWidgetInterfac
     public function __construct(
         private readonly WidgetConfigurationInterface $configuration,
         private readonly InsightBuilder $insightBuilder,
-        private readonly SiteFinder $siteFinder,
+        private readonly AccessibleSiteFinder $accessibleSiteFinder,
         private readonly BackendViewFactory $backendViewFactory,
     ) {}
 
@@ -71,7 +71,7 @@ final class InsightWidget implements WidgetInterface, RequestAwareWidgetInterfac
 
     public function renderWidgetContent(): string
     {
-        $sites = $this->siteFinder->getAllSites();
+        $sites = $this->accessibleSiteFinder->getAccessibleSites();
         $insights = $this->insightBuilder->build($sites, self::PERIOD_DAYS);
 
         $view = $this->backendViewFactory->create($this->request, ['konradmichalik/typo3-page-metrics', 'typo3/cms-dashboard']);
