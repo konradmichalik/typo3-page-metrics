@@ -12,6 +12,15 @@ This is enforced both where the tiles are injected into the page module and
 on every AJAX route behind them, so a user without access cannot reach the
 data by calling one of those routes directly either.
 
+## Dashboard widgets
+
+The dashboard widgets only list the sites whose root page the backend user
+may show (the page's **Show page** permission, within the user's web
+mounts). With `tx_typo3pagemetrics.disabled = 1` every widget stays empty.
+Pages inside a site that is listed are not filtered any further, so a user
+with a mount on a subpage of a site, but not on its root page, sees no data
+of that site in the widgets.
+
 ## Who may create a marker
 
 Manual annotation records ("Page metrics annotation") follow TYPO3's own

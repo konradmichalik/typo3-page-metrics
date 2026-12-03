@@ -14,11 +14,11 @@ declare(strict_types=1);
 namespace KonradMichalik\Typo3PageMetrics\Widgets;
 
 use KonradMichalik\Typo3PageMetrics\Domain\ValueObject\DataFreshness;
-use KonradMichalik\Typo3PageMetrics\Service\SiteMetricsOverviewBuilder;
+use KonradMichalik\Typo3PageMetrics\Service\{AccessibleSiteFinder, SiteMetricsOverviewBuilder};
 use TYPO3\CMS\Backend\View\BackendViewFactory;
 use TYPO3\CMS\Core\Localization\LanguageService;
 use TYPO3\CMS\Core\Settings\SettingDefinition;
-use TYPO3\CMS\Core\Site\{Entity\Site, SiteFinder};
+use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Dashboard\Widgets\{AdditionalCssInterface, WidgetConfigurationInterface, WidgetContext, WidgetRendererInterface, WidgetResult};
 
 /**
@@ -48,7 +48,7 @@ final readonly class TopPagesWidget implements WidgetRendererInterface, Addition
     public function __construct(
         private WidgetConfigurationInterface $configuration,
         private SiteMetricsOverviewBuilder $overviewBuilder,
-        private SiteFinder $siteFinder,
+        private AccessibleSiteFinder $accessibleSiteFinder,
         private BackendViewFactory $backendViewFactory,
     ) {}
 
@@ -81,7 +81,7 @@ final readonly class TopPagesWidget implements WidgetRendererInterface, Addition
             ),
         ];
 
-        $goalMetrics = $this->overviewBuilder->availableGoalMetrics($this->siteFinder->getAllSites());
+        $goalMetrics = $this->overviewBuilder->availableGoalMetrics($this->accessibleSiteFinder->getAccessibleSites());
 
         // No setting at all rather than one whose only entry is "none": an
         // installation that declared no goals has nothing to pick here, and
@@ -177,7 +177,7 @@ final readonly class TopPagesWidget implements WidgetRendererInterface, Addition
     {
         $result = [];
 
-        foreach ($this->siteFinder->getAllSites() as $site) {
+        foreach ($this->accessibleSiteFinder->getAccessibleSites() as $site) {
             $topPages = $this->overviewBuilder->buildTopPagesForSite($site, 0, self::PERIOD_DAYS, $level, $includeSubpages, $goalMetric);
 
             if (null === $topPages) {

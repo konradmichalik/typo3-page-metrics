@@ -13,13 +13,12 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3PageMetrics\Widgets;
 
-use KonradMichalik\Typo3PageMetrics\Service\{AnnotationPayloadBuilder, PageMetricsViewDataBuilder, SparklineLabelProvider};
+use KonradMichalik\Typo3PageMetrics\Service\{AccessibleSiteFinder, AnnotationPayloadBuilder, PageMetricsViewDataBuilder, SparklineLabelProvider};
 use TYPO3\CMS\Backend\View\BackendViewFactory;
 use TYPO3\CMS\Core\Localization\LanguageService;
 use TYPO3\CMS\Core\Page\JavaScriptModuleInstruction;
 use TYPO3\CMS\Core\Settings\SettingDefinition;
 use TYPO3\CMS\Core\Site\Entity\Site;
-use TYPO3\CMS\Core\Site\SiteFinder;
 use TYPO3\CMS\Dashboard\Widgets\{AdditionalCssInterface, JavaScriptInterface, WidgetConfigurationInterface, WidgetContext, WidgetRendererInterface, WidgetResult};
 
 /**
@@ -48,7 +47,7 @@ final readonly class PageMetricsWidget implements WidgetRendererInterface, Addit
     public function __construct(
         private WidgetConfigurationInterface $configuration,
         private PageMetricsViewDataBuilder $viewDataBuilder,
-        private SiteFinder $siteFinder,
+        private AccessibleSiteFinder $accessibleSiteFinder,
         private BackendViewFactory $backendViewFactory,
         private SparklineLabelProvider $labelProvider,
         private AnnotationPayloadBuilder $annotationPayloadBuilder,
@@ -127,7 +126,7 @@ final readonly class PageMetricsWidget implements WidgetRendererInterface, Addit
     {
         $result = [];
 
-        foreach ($this->siteFinder->getAllSites() as $site) {
+        foreach ($this->accessibleSiteFinder->getAccessibleSites() as $site) {
             $viewData = $this->viewDataBuilder->build($site->getRootPageId(), 0, $period, false, false);
 
             if (!$viewData->hasPage || [] === $viewData->tiles) {

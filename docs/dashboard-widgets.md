@@ -6,14 +6,15 @@ visible site-wide, without opening the page module. Registration is
 conditional: on installations without EXT:dashboard, none of this loads (see
 `Configuration/Services.php`).
 
-Each widget lists every site that has a configured metric provider, and is
-skipped entirely for sites without one.
+Each widget lists every site that has a configured metric provider and whose
+root page the backend user may show (see [Security](security.md#dashboard-widgets)),
+and is skipped entirely for other sites.
 
 ![A dashboard created from the Page Metrics preset](img/dashboard-widgets.png)
 
 | Widget | Identifier | Shows | Fixed period | Configurable |
 | --- | --- | --- | --- | --- |
-| What changed | `pageMetricsInsight` | Up to four sentences on the significant movements across all sites, and nothing when nothing moved significantly | 30 days | — |
+| What changed | `pageMetricsInsight` | Up to four sentences on the significant movements across the sites the user may see, and nothing when nothing moved significantly | 30 days | — |
 | Page metrics | `pageMetrics` | Each site's homepage tiles: page views, visits, avg. time on page, bounce rate | — | Period (7/30/90 days) |
 | Page metrics breakdown | `pageMetricsBreakdown` | One configured metric of each site's homepage (defaults to the site's primary metric): its curve, its last day/previous day/peak/average/via redirects figures, and its breakdown into parts where it has one (e.g. Bot traffic split by crawler), drawn as a donut where every part can be sized | — | Metric, period (7/30/90 days) |
 | Page metrics chart | `pageMetricsChart` | A daily chart of one metric per site, with annotation markers | — | Metric, period (7/30/90 days), marker category |
@@ -202,7 +203,7 @@ the traffic column does (see [Data age](page-tiles.md#data-age)).
 
 A ready-made **Page Metrics** dashboard preset bundles every widget above. It
 appears in the dashboard creation wizard once EXT:dashboard is installed, so
-a new dashboard covering every site's metrics is one click away.
+a new dashboard covering the metrics of every site the user may see is one click away.
 
 It opens with **What changed**, so the first thing on a new dashboard is a
 sentence rather than a figure. Below the tiles and the large chart, it places two compact charts (Visits,

@@ -15,12 +15,11 @@ namespace KonradMichalik\Typo3PageMetrics\Widgets;
 
 use KonradMichalik\Typo3PageMetrics\Domain\Enum\AnnotationCategory;
 use KonradMichalik\Typo3PageMetrics\Domain\ValueObject\{Annotation, DataFreshness, SiteMetricsOverview};
-use KonradMichalik\Typo3PageMetrics\Service\{AnnotationPayloadBuilder, SiteMetricsOverviewBuilder, SparklineLabelProvider};
+use KonradMichalik\Typo3PageMetrics\Service\{AccessibleSiteFinder, AnnotationPayloadBuilder, SiteMetricsOverviewBuilder, SparklineLabelProvider};
 use TYPO3\CMS\Backend\View\BackendViewFactory;
 use TYPO3\CMS\Core\Localization\LanguageService;
 use TYPO3\CMS\Core\Page\JavaScriptModuleInstruction;
 use TYPO3\CMS\Core\Settings\SettingDefinition;
-use TYPO3\CMS\Core\Site\SiteFinder;
 use TYPO3\CMS\Dashboard\Widgets\{AdditionalCssInterface, JavaScriptInterface, WidgetConfigurationInterface, WidgetContext, WidgetRendererInterface, WidgetResult};
 
 use function count;
@@ -46,7 +45,7 @@ final readonly class PageMetricsChartWidget implements WidgetRendererInterface, 
     public function __construct(
         private WidgetConfigurationInterface $configuration,
         private SiteMetricsOverviewBuilder $overviewBuilder,
-        private SiteFinder $siteFinder,
+        private AccessibleSiteFinder $accessibleSiteFinder,
         private BackendViewFactory $backendViewFactory,
         private SparklineLabelProvider $labelProvider,
         private AnnotationPayloadBuilder $annotationPayloadBuilder,
@@ -57,7 +56,7 @@ final readonly class PageMetricsChartWidget implements WidgetRendererInterface, 
      */
     public function getSettingsDefinitions(): array
     {
-        $availableMetrics = $this->overviewBuilder->availableMetrics($this->siteFinder->getAllSites());
+        $availableMetrics = $this->overviewBuilder->availableMetrics($this->accessibleSiteFinder->getAccessibleSites());
 
         return [
             new SettingDefinition(
@@ -182,7 +181,7 @@ final readonly class PageMetricsChartWidget implements WidgetRendererInterface, 
     {
         $result = [];
 
-        foreach ($this->siteFinder->getAllSites() as $site) {
+        foreach ($this->accessibleSiteFinder->getAccessibleSites() as $site) {
             $overview = $this->overviewBuilder->build($site, 0, $periodDays, $preferredMetricIdentifier, $annotationCategory);
 
             if (!$overview->hasProvider) {
