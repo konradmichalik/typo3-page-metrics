@@ -16,7 +16,7 @@ namespace KonradMichalik\Typo3PageMetrics\Provider\Matomo;
 use KonradMichalik\Typo3PageMetrics\Domain\Enum\{MetricGroup, MetricPolarity, MetricUnit};
 use KonradMichalik\Typo3PageMetrics\Domain\ValueObject\{DateRange, MetricDefinition, MetricSignificance, RateMetricDefinition, UrlMetric};
 use KonradMichalik\Typo3PageMetrics\Exception\MatomoRequestFailedException;
-use KonradMichalik\Typo3PageMetrics\Provider\SiteAwareMetricProviderInterface;
+use KonradMichalik\Typo3PageMetrics\Provider\{DayOrderedMetricProviderInterface, SiteAwareMetricProviderInterface};
 use TYPO3\CMS\Core\Site\Entity\Site;
 
 use function is_array;
@@ -43,7 +43,7 @@ use function sprintf;
  *
  * @author Konrad Michalik <hej@konradmichalik.dev>
  */
-final readonly class MatomoMetricProvider implements SiteAwareMetricProviderInterface
+final readonly class MatomoMetricProvider implements DayOrderedMetricProviderInterface, SiteAwareMetricProviderInterface
 {
     private const IDENTIFIER = 'matomo';
 
@@ -198,10 +198,9 @@ final readonly class MatomoMetricProvider implements SiteAwareMetricProviderInte
             // that times out, or a Matomo whose bulk API is switched off or
             // whose token may not use a segment, throws for the request and
             // not for one slot inside it. Unguarded that throw leaves the
-            // generator, ImportCommand catches it per provider, and every day
-            // already collected is discarded: page views, visits and goals
-            // lost for a run, to fail at the one figure nobody would trade
-            // them for.
+            // generator, ImportCommand catches it per provider, and the day
+            // being read is lost for the run: its page views, visits and
+            // goals, to fail at the one figure nobody would trade them for.
             try {
                 $channels = $this->apiClient->request($configuration, $this->channelMetrics->bulkRequestParameters($configuration, $day));
             } catch (MatomoRequestFailedException) {

@@ -66,18 +66,24 @@ final class RecordAggregate
     }
 
     /**
-     * Grouped by day, so each day's rows travel in that day's own
-     * transaction. A record only ever belongs to a day the page aggregate
-     * also has, because both are read off the same UrlMetric.
+     * Removes and returns the days before $before, keyed by day, so each
+     * day's rows travel in that day's own transaction. All days when null. A
+     * record only ever belongs to a day the page aggregate also has, because
+     * both are read off the same UrlMetric.
      *
      * @return array<string, list<array{record: RecordReference, languageUid: int, date: DateTimeImmutable, metric: string, dimension: string, value: int}>>
      */
-    public function byDay(): array
+    public function drain(?DateTimeImmutable $before = null): array
     {
         $byDay = [];
 
-        foreach ($this->rows as $row) {
+        foreach ($this->rows as $key => $row) {
+            if (null !== $before && $row['date'] >= $before) {
+                continue;
+            }
+
             $byDay[$row['date']->format('Y-m-d')][] = $row;
+            unset($this->rows[$key]);
         }
 
         return $byDay;

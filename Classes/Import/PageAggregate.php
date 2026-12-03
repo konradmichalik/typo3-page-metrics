@@ -13,11 +13,9 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3PageMetrics\Import;
 
-use Countable;
 use DateTimeImmutable;
 
 use function array_values;
-use function count;
 use function implode;
 use function ksort;
 
@@ -33,7 +31,7 @@ use function ksort;
  *
  * @author Konrad Michalik <hej@konradmichalik.dev>
  */
-final class PageAggregate implements Countable
+final class PageAggregate
 {
     /**
      * @var array<string, array{pageUid: int, languageUid: int, date: DateTimeImmutable, metric: string, dimension: string, value: int}>
@@ -60,23 +58,23 @@ final class PageAggregate implements Countable
         ];
     }
 
-    public function count(): int
-    {
-        return count($this->rows);
-    }
-
     /**
-     * One batch per day, oldest day first, which is the unit an import
-     * commits in.
+     * Removes and returns the days before $before, one batch per day, oldest
+     * first, which is the unit an import commits in. All days when null.
      *
      * @return list<list<array{pageUid: int, languageUid: int, date: DateTimeImmutable, metric: string, dimension: string, value: int}>>
      */
-    public function byDay(): array
+    public function drain(?DateTimeImmutable $before = null): array
     {
         $byDay = [];
 
-        foreach ($this->rows as $row) {
+        foreach ($this->rows as $key => $row) {
+            if (null !== $before && $row['date'] >= $before) {
+                continue;
+            }
+
             $byDay[$row['date']->format('Y-m-d')][] = $row;
+            unset($this->rows[$key]);
         }
 
         ksort($byDay);

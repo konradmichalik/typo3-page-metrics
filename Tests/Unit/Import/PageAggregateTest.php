@@ -34,8 +34,10 @@ final class PageAggregateTest extends TestCase
         $subject->add(2, 0, $day, 'hits', '', 3);
         $subject->add(2, 0, $day, 'hits', '', 4);
 
-        self::assertCount(1, $subject);
-        self::assertSame(7, $subject->byDay()[0][0]['value']);
+        $rows = $subject->drain()[0];
+
+        self::assertCount(1, $rows);
+        self::assertSame(7, $rows[0]['value']);
     }
 
     public function testPageLanguageMetricAndDimensionEachKeepTheirOwnRow(): void
@@ -49,7 +51,7 @@ final class PageAggregateTest extends TestCase
         $subject->add(2, 0, $day, 'visits', '', 1);
         $subject->add(2, 0, $day, 'hits', 'via_redirect', 1);
 
-        self::assertCount(5, $subject);
+        self::assertCount(5, $subject->drain()[0]);
     }
 
     public function testDaysComeOutOldestFirstWhateverTheOrderTheFactsWentIn(): void
@@ -60,11 +62,32 @@ final class PageAggregateTest extends TestCase
         $subject->add(2, 0, new DateTimeImmutable('2026-01-01'), 'hits', '', 1);
         $subject->add(3, 0, new DateTimeImmutable('2026-01-03'), 'hits', '', 1);
 
-        $days = array_map(
-            static fn (array $rows): array => [$rows[0]['date']->format('Y-m-d'), count($rows)],
-            $subject->byDay(),
-        );
+        self::assertSame([['2026-01-01', 1], ['2026-01-03', 2]], $this->summarise($subject->drain()));
+    }
 
-        self::assertSame([['2026-01-01', 1], ['2026-01-03', 2]], $days);
+    public function testDrainingBeforeADayLeavesThatDayAndLaterOnesInPlace(): void
+    {
+        $subject = new PageAggregate();
+
+        $subject->add(2, 0, new DateTimeImmutable('2026-01-01'), 'hits', '', 1);
+        $subject->add(2, 0, new DateTimeImmutable('2026-01-02'), 'hits', '', 1);
+        $subject->add(2, 0, new DateTimeImmutable('2026-01-03'), 'hits', '', 1);
+
+        self::assertSame([['2026-01-01', 1], ['2026-01-02', 1]], $this->summarise($subject->drain(new DateTimeImmutable('2026-01-03'))));
+        self::assertSame([['2026-01-03', 1]], $this->summarise($subject->drain()));
+        self::assertSame([], $subject->drain());
+    }
+
+    /**
+     * @param list<list<array{date: DateTimeImmutable}>> $days
+     *
+     * @return list<array{string, int}>
+     */
+    private function summarise(array $days): array
+    {
+        return array_map(
+            static fn (array $rows): array => [$rows[0]['date']->format('Y-m-d'), count($rows)],
+            $days,
+        );
     }
 }
