@@ -29,7 +29,6 @@ namespace KonradMichalik\Typo3PageMetrics\Domain\ValueObject;
 final readonly class DayMetricValue
 {
     public function __construct(
-        public string $identifier,
         public string $label,
         public string $icon,
         public string $color,

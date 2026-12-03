@@ -181,7 +181,6 @@ final readonly class DayDetailBuilder
         $value = $this->dayValue($pageUids, $definition->identifier, $range, $coverage);
 
         return new DayMetricValue(
-            $definition->identifier,
             $definition->label,
             $definition->icon,
             $definition->color,
@@ -213,7 +212,6 @@ final readonly class DayDetailBuilder
             : $this->rateSeriesCalculator->ratio($numerator, $denominator, $definition->unit);
 
         return new DayMetricValue(
-            $definition->identifier,
             $definition->label,
             $definition->icon,
             $definition->color,
