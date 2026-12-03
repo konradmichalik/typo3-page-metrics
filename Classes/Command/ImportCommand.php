@@ -18,7 +18,7 @@ use Generator;
 use KonradMichalik\Typo3PageMetrics\Configuration\{PageMetricsSiteConfiguration, SiteConfigurationReader};
 use KonradMichalik\Typo3PageMetrics\Domain\ValueObject\{DateRange, RecordReference, ResolvedUrl, UnresolvedUrl, UrlMetric};
 use KonradMichalik\Typo3PageMetrics\Import\{DayTracker, FinishedDay, PageAggregate, RecordAggregate};
-use KonradMichalik\Typo3PageMetrics\Persistence\{AnnotationRepository, DailyMetricsRepository, ImportStateRepository, RecordDailyMetricsRepository, UnresolvedUrlRepository};
+use KonradMichalik\Typo3PageMetrics\Persistence\{AnnotationRepository, DailyMetricsRepository, ImportStateRepository, RecordDailyMetricsRepository, RetentionPruner, UnresolvedUrlRepository};
 use KonradMichalik\Typo3PageMetrics\Provider\{AnnotationProviderInterface, DayOrderedMetricProviderInterface, MetricProviderInterface};
 use KonradMichalik\Typo3PageMetrics\Resolver\Resolver;
 use KonradMichalik\Typo3PageMetrics\Service\BotAgentDetailCollector;
@@ -31,6 +31,7 @@ use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Site\SiteFinder;
 
 use function count;
+use function max;
 use function preg_match;
 use function sprintf;
 
@@ -61,6 +62,7 @@ final class ImportCommand extends Command
         private readonly RecordDailyMetricsRepository $recordDailyMetricsRepository,
         private readonly BotAgentDetailCollector $botAgentDetailCollector,
         private readonly ConnectionPool $connectionPool,
+        private readonly RetentionPruner $retentionPruner,
         private readonly iterable $providers,
         private readonly iterable $annotationProviders,
     ) {
@@ -77,6 +79,7 @@ final class ImportCommand extends Command
     {
         $force = (bool) $input->getOption('force');
         $hasFailures = false;
+        $retentionDays = 0;
 
         foreach ($this->siteFinder->getAllSites() as $site) {
             $configuration = $this->siteConfigurationReader->read($site);
@@ -84,6 +87,8 @@ final class ImportCommand extends Command
             if (!$configuration->enabled) {
                 continue;
             }
+
+            $retentionDays = max($retentionDays, $configuration->retentionDays);
 
             // Resolver is a shared, long-lived DI service that caches
             // resolved URLs per instance. Reset once per site so a URL that
@@ -140,7 +145,24 @@ final class ImportCommand extends Command
             $hasFailures = $this->importAnnotationsForAllProviders($site, $configuration, $output) || $hasFailures;
         }
 
-        return $hasFailures ? Command::FAILURE : Command::SUCCESS;
+        if ($hasFailures) {
+            return Command::FAILURE;
+        }
+
+        $this->pruneExpiredRows($retentionDays);
+
+        return Command::SUCCESS;
+    }
+
+    /**
+     * The longest window of any site, since three tables carry no site. Not
+     * after a failure, so an outage costs no history on top of the missed days.
+     */
+    private function pruneExpiredRows(int $retentionDays): void
+    {
+        if ($retentionDays > 0) {
+            $this->retentionPruner->pruneBefore(new DateTimeImmutable(sprintf('-%d days today', $retentionDays)));
+        }
     }
 
     private function importAnnotationsForAllProviders(Site $site, PageMetricsSiteConfiguration $configuration, OutputInterface $output): bool

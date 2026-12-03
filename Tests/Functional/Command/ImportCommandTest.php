@@ -18,7 +18,7 @@ use KonradMichalik\Typo3PageMetrics\Analysis\Taxonomy\Bucket;
 use KonradMichalik\Typo3PageMetrics\Command\ImportCommand;
 use KonradMichalik\Typo3PageMetrics\Configuration\SiteConfigurationReader;
 use KonradMichalik\Typo3PageMetrics\Domain\ValueObject\{Annotation, DateRange, RecordReference, UrlMetric};
-use KonradMichalik\Typo3PageMetrics\Persistence\{AnnotationRepository, DailyMetricsRepository, ImportStateRepository, RecordDailyMetricsRepository, UnresolvedUrlRepository};
+use KonradMichalik\Typo3PageMetrics\Persistence\{AnnotationRepository, DailyMetricsRepository, ImportStateRepository, RecordDailyMetricsRepository, RetentionPruner, UnresolvedUrlRepository};
 use KonradMichalik\Typo3PageMetrics\Provider\{AnnotationProviderInterface, MetricProviderInterface};
 use KonradMichalik\Typo3PageMetrics\Resolver\Resolver;
 use KonradMichalik\Typo3PageMetrics\Service\BotAgentDetailCollector;
@@ -146,6 +146,41 @@ final class ImportCommandTest extends FunctionalTestCase
         // got to replace that total with a part of it.
         self::assertSame(1, $this->countDailyRows());
         self::assertEquals(new DateTimeImmutable('-3 days today'), $this->importStateRepository->getLastImportedDate('ordered', 'main'));
+    }
+
+    public function testRowsOlderThanTheRetentionWindowAreRemovedAfterASuccessfulImport(): void
+    {
+        // The site is configured with retentionDays = 5.
+        $this->dailyMetricsRepository->upsert(2, 0, 'stub', new DateTimeImmutable('-30 days today'), 'stub.hits', 1);
+        $stub = new StubMetricProvider([new UrlMetric('https://example.com/about', new DateTimeImmutable('today'), 'stub.hits', 4)]);
+
+        $exitCode = $this->runImport([$stub]);
+
+        self::assertSame(Command::SUCCESS, $exitCode);
+        self::assertSame(1, $this->countDailyRows());
+    }
+
+    public function testTheLongestRetentionOfAnySiteDecidesWhatIsRemoved(): void
+    {
+        // The daily table carries no site, so a row of the first site (5 days)
+        // may not go while the second one (60 days) still wants it.
+        $this->writeSecondSite(60);
+        $this->dailyMetricsRepository->upsert(2, 0, 'stub', new DateTimeImmutable('-30 days today'), 'stub.hits', 1);
+        $this->dailyMetricsRepository->upsert(2, 0, 'stub', new DateTimeImmutable('-70 days today'), 'stub.hits', 1);
+
+        $this->runImport([new StubMetricProvider([])]);
+
+        self::assertSame(1, $this->countDailyRows());
+    }
+
+    public function testNothingIsRemovedWhenAProviderFailed(): void
+    {
+        $this->dailyMetricsRepository->upsert(2, 0, 'stub', new DateTimeImmutable('-30 days today'), 'stub.hits', 1);
+
+        $exitCode = $this->runImport([new PartiallyFailingMetricProvider('main', [])]);
+
+        self::assertSame(Command::FAILURE, $exitCode);
+        self::assertSame(1, $this->countDailyRows());
     }
 
     public function testUrlsThatAreNotHttpOrHttpsAreNeitherCountedNorRecorded(): void
@@ -811,7 +846,7 @@ final class ImportCommandTest extends FunctionalTestCase
             ->fetchOne();
     }
 
-    private function writeSecondSite(): void
+    private function writeSecondSite(int $retentionDays = 5): void
     {
         $this->get(SiteWriter::class)->write('other', [
             'rootPageId' => 10,
@@ -821,7 +856,7 @@ final class ImportCommandTest extends FunctionalTestCase
             ],
             'errorHandling' => [],
             'routes' => [],
-            'pageMetrics' => ['enabled' => true, 'retentionDays' => 5],
+            'pageMetrics' => ['enabled' => true, 'retentionDays' => $retentionDays],
         ]);
     }
 
@@ -874,6 +909,7 @@ final class ImportCommandTest extends FunctionalTestCase
             $this->get(RecordDailyMetricsRepository::class),
             $this->get(BotAgentDetailCollector::class),
             $this->get(ConnectionPool::class),
+            $this->get(RetentionPruner::class),
             $providers,
             $annotationProviders,
         );

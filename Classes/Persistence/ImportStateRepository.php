@@ -131,6 +131,26 @@ class ImportStateRepository
     }
 
     /**
+     * Moves the start of a covered window up to $cutoff once the rows before
+     * it are gone, else those days would be drawn as a genuine zero. A window
+     * that ended before the cutoff stays as it is: a window cannot be
+     * emptied, and an unknown one would mask nothing.
+     */
+    public function raiseCoveredFrom(DateTimeImmutable $cutoff): void
+    {
+        $day = $cutoff->format('Y-m-d');
+        $queryBuilder = $this->connectionPool->getQueryBuilderForTable(self::TABLE);
+        $queryBuilder
+            ->update(self::TABLE)
+            ->set('covered_from_date', $day)
+            ->where(
+                $queryBuilder->expr()->lt('covered_from_date', $queryBuilder->createNamedParameter($day)),
+                $queryBuilder->expr()->gte('covered_until_date', $queryBuilder->createNamedParameter($day)),
+            )
+            ->executeStatement();
+    }
+
+    /**
      * @param array<string, mixed> $existing
      *
      * @return array{covered_from_date: ?string, covered_until_date: ?string}
