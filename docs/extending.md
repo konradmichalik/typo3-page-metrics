@@ -153,6 +153,22 @@ retention and to participate in the dashboard widgets, implement
 `MetricProviderInterface` instead, see the `Matomo`, `Ga4` and `AccessLog`
 providers under `Classes/Provider/` for a full example.
 
+## Importing a long range
+
+A first import and `--force` ask a provider for the whole retention window.
+By default the import reads all of it before it writes the first day, which
+for a busy site is hundreds of megabytes of facts held in memory.
+
+A provider that yields every fact of a day before any fact of a later day, and
+never returns to a day it has left, implements `DayOrderedMetricProviderInterface`
+in addition. The import then writes each day as soon as the provider has moved
+on, so memory stays at about one day, and a provider that fails partway leaves
+the days before it imported. The Matomo and access log providers do this. GA4
+does not: it runs several reports, each starting at the first day again.
+
+A provider that promises the order and then breaks it stops the import with an
+exception instead of overwriting a written day with part of its total.
+
 ## Records below a page
 
 A detail URL such as `/news/my-article` is not a page slug. It is the page

@@ -89,6 +89,13 @@ Each provider has its own settings and setup notes:
 - [GA4](docs/providers/ga4.md)
 - [Access log](docs/providers/accesslog.md)
 
+`pageMetrics.retentionDays` (default 400) is how long data is kept. Every
+import that ends without a failure deletes older rows, permanently, so the
+first import after upgrading removes what was kept before. The 90 day views
+compare with the 90 days before, which needs a value of at least 180. With
+several sites the longest value wins, because pages, records and unresolved
+URLs are stored without a site. Markers an editor wrote are never deleted.
+
 Name a storage page under `pageMetrics.annotations.storagePid` and editors can
 add their own markers straight from the page module, see
 [Adding a marker](docs/page-tiles.md#adding-a-marker).

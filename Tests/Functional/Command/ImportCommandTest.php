@@ -18,17 +18,19 @@ use KonradMichalik\Typo3PageMetrics\Analysis\Taxonomy\Bucket;
 use KonradMichalik\Typo3PageMetrics\Command\ImportCommand;
 use KonradMichalik\Typo3PageMetrics\Configuration\SiteConfigurationReader;
 use KonradMichalik\Typo3PageMetrics\Domain\ValueObject\{Annotation, DateRange, RecordReference, UrlMetric};
-use KonradMichalik\Typo3PageMetrics\Persistence\{AnnotationRepository, DailyMetricsRepository, ImportStateRepository, RecordDailyMetricsRepository, UnresolvedUrlRepository};
+use KonradMichalik\Typo3PageMetrics\Persistence\{AnnotationRepository, DailyMetricsRepository, ImportStateRepository, RecordDailyMetricsRepository, RetentionPruner, UnresolvedUrlRepository};
 use KonradMichalik\Typo3PageMetrics\Provider\{AnnotationProviderInterface, MetricProviderInterface};
 use KonradMichalik\Typo3PageMetrics\Resolver\Resolver;
 use KonradMichalik\Typo3PageMetrics\Service\BotAgentDetailCollector;
-use KonradMichalik\Typo3PageMetrics\Tests\Functional\Command\Fixtures\{BotAwareFailingMetricProvider, BotAwareStubMetricProvider, DayOrderedBotAwareMetricProvider, FailingOnDateDailyMetricsRepository, PartiallyFailingAnnotationProvider, PartiallyFailingMetricProvider, StubAnnotationProvider, StubMetricProvider, UnsupportedAnnotationProvider, UnsupportedMetricProvider};
+use KonradMichalik\Typo3PageMetrics\Tests\Functional\Command\Fixtures\{BotAwareFailingMetricProvider, BotAwareStubMetricProvider, DayOrderedBotAwareMetricProvider, DayOrderedMetricProvider, FailingOnDateDailyMetricsRepository, PartiallyFailingAnnotationProvider, PartiallyFailingMetricProvider, StubAnnotationProvider, StubMetricProvider, UnsupportedAnnotationProvider, UnsupportedMetricProvider};
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use TYPO3\CMS\Core\Configuration\SiteWriter;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Site\SiteFinder;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
+
+use function sprintf;
 
 /**
  * ImportCommandTest.
@@ -105,6 +107,117 @@ final class ImportCommandTest extends FunctionalTestCase
             ->fetchOne();
 
         self::assertSame(1, $count);
+    }
+
+    public function testADayOfADayOrderedProviderIsWrittenAsSoonAsTheProviderHasMovedOn(): void
+    {
+        // The count is taken from inside fetch(): a day already in the table
+        // by then was not held back until the whole range had been read.
+        $provider = new DayOrderedMetricProvider($this->daysAgo(3, 2, 1), $this->get(ConnectionPool::class), null);
+
+        $exitCode = $this->runImport([$provider]);
+
+        self::assertSame(Command::SUCCESS, $exitCode);
+        self::assertSame([0, 1, 2], $provider->rowsSeenPerDay);
+        self::assertSame(3, $this->countDailyRows());
+    }
+
+    public function testAFailureMidRangeLeavesTheCursorOnTheLastFullyWrittenDay(): void
+    {
+        $provider = new DayOrderedMetricProvider($this->daysAgo(4, 3, 2, 1), $this->get(ConnectionPool::class), 3);
+
+        $exitCode = $this->runImport([$provider]);
+
+        self::assertSame(Command::FAILURE, $exitCode);
+        // The third day was still open when the provider failed: the only one
+        // read and not written.
+        self::assertSame(2, $this->countDailyRows());
+        self::assertEquals(new DateTimeImmutable('-3 days today'), $this->importStateRepository->getLastImportedDate('ordered', 'main'));
+    }
+
+    public function testADayOrderedProviderThatReturnsToADayItHasLeftStopsTheImport(): void
+    {
+        $provider = new DayOrderedMetricProvider($this->daysAgo(3, 2, 3), $this->get(ConnectionPool::class), null);
+
+        $exitCode = $this->runImport([$provider]);
+
+        self::assertSame(Command::FAILURE, $exitCode);
+        // The day it left was written whole, and the late fact for it never
+        // got to replace that total with a part of it.
+        self::assertSame(1, $this->countDailyRows());
+        self::assertEquals(new DateTimeImmutable('-3 days today'), $this->importStateRepository->getLastImportedDate('ordered', 'main'));
+    }
+
+    public function testRowsOlderThanTheRetentionWindowAreRemovedAfterASuccessfulImport(): void
+    {
+        // The site is configured with retentionDays = 5.
+        $this->dailyMetricsRepository->upsert(2, 0, 'stub', new DateTimeImmutable('-30 days today'), 'stub.hits', 1);
+        $stub = new StubMetricProvider([new UrlMetric('https://example.com/about', new DateTimeImmutable('today'), 'stub.hits', 4)]);
+
+        $exitCode = $this->runImport([$stub]);
+
+        self::assertSame(Command::SUCCESS, $exitCode);
+        self::assertSame(1, $this->countDailyRows());
+    }
+
+    public function testTheLongestRetentionOfAnySiteDecidesWhatIsRemoved(): void
+    {
+        // The daily table carries no site, so a row of the first site (5 days)
+        // may not go while the second one (60 days) still wants it.
+        $this->writeSecondSite(60);
+        $this->dailyMetricsRepository->upsert(2, 0, 'stub', new DateTimeImmutable('-30 days today'), 'stub.hits', 1);
+        $this->dailyMetricsRepository->upsert(2, 0, 'stub', new DateTimeImmutable('-70 days today'), 'stub.hits', 1);
+
+        $this->runImport([new StubMetricProvider([])]);
+
+        self::assertSame(1, $this->countDailyRows());
+    }
+
+    public function testNothingIsRemovedWhenAProviderFailed(): void
+    {
+        $this->dailyMetricsRepository->upsert(2, 0, 'stub', new DateTimeImmutable('-30 days today'), 'stub.hits', 1);
+
+        $exitCode = $this->runImport([new PartiallyFailingMetricProvider('main', [])]);
+
+        self::assertSame(Command::FAILURE, $exitCode);
+        self::assertSame(1, $this->countDailyRows());
+    }
+
+    public function testUrlsThatAreNotHttpOrHttpsAreNeitherCountedNorRecorded(): void
+    {
+        // The leading space is stripped by the browser before it reads the scheme.
+        $today = new DateTimeImmutable('today');
+        $stub = new StubMetricProvider([
+            new UrlMetric('javascript://example.com/%0aalert(1)', $today, 'stub.hits', 1),
+            new UrlMetric('JavaScript://example.com/%0aalert(1)', $today, 'stub.hits', 1),
+            new UrlMetric(' javascript://example.com/%0aalert(1)', $today, 'stub.hits', 1),
+            new UrlMetric('data://example.com/about', $today, 'stub.hits', 1),
+            new UrlMetric('//example.com/about', $today, 'stub.hits', 1),
+        ]);
+
+        $this->runImport([$stub]);
+
+        $unresolved = (int) $this->get(ConnectionPool::class)
+            ->getQueryBuilderForTable('tx_typo3pagemetrics_unresolved')
+            ->count('uid')
+            ->from('tx_typo3pagemetrics_unresolved')
+            ->executeQuery()
+            ->fetchOne();
+
+        self::assertSame(0, $unresolved);
+        self::assertSame([$today->format('Y-m-d') => 0], $this->dailyMetricsRepository->dailySeries(2, 0, 'stub.hits', new DateRange($today, $today)));
+        self::assertNull($this->importStateRepository->getCoverage('stub', 'main'));
+    }
+
+    public function testAnUppercaseHttpsSchemeIsStillImported(): void
+    {
+        $today = new DateTimeImmutable('today');
+        $stub = new StubMetricProvider([new UrlMetric('HTTPS://example.com/about', $today, 'stub.hits', 5)]);
+
+        $this->runImport([$stub]);
+
+        $series = $this->dailyMetricsRepository->dailySeries(2, 0, 'stub.hits', new DateRange($today, $today));
+        self::assertSame([$today->format('Y-m-d') => 5], $series);
     }
 
     public function testSecondRunOnTheSameDayReprocessesTodaysPartialData(): void
@@ -733,7 +846,7 @@ final class ImportCommandTest extends FunctionalTestCase
             ->fetchOne();
     }
 
-    private function writeSecondSite(): void
+    private function writeSecondSite(int $retentionDays = 5): void
     {
         $this->get(SiteWriter::class)->write('other', [
             'rootPageId' => 10,
@@ -743,7 +856,7 @@ final class ImportCommandTest extends FunctionalTestCase
             ],
             'errorHandling' => [],
             'routes' => [],
-            'pageMetrics' => ['enabled' => true, 'retentionDays' => 5],
+            'pageMetrics' => ['enabled' => true, 'retentionDays' => $retentionDays],
         ]);
     }
 
@@ -759,6 +872,24 @@ final class ImportCommandTest extends FunctionalTestCase
             'routes' => [],
             'pageMetrics' => ['enabled' => false],
         ]);
+    }
+
+    /**
+     * @return list<DateTimeImmutable>
+     */
+    private function daysAgo(int ...$days): array
+    {
+        return array_values(array_map(static fn (int $daysAgo): DateTimeImmutable => new DateTimeImmutable(sprintf('-%d days today', $daysAgo)), $days));
+    }
+
+    private function countDailyRows(): int
+    {
+        return (int) $this->get(ConnectionPool::class)
+            ->getQueryBuilderForTable('tx_typo3pagemetrics_daily')
+            ->count('uid')
+            ->from('tx_typo3pagemetrics_daily')
+            ->executeQuery()
+            ->fetchOne();
     }
 
     /**
@@ -778,6 +909,7 @@ final class ImportCommandTest extends FunctionalTestCase
             $this->get(RecordDailyMetricsRepository::class),
             $this->get(BotAgentDetailCollector::class),
             $this->get(ConnectionPool::class),
+            $this->get(RetentionPruner::class),
             $providers,
             $annotationProviders,
         );

@@ -190,10 +190,27 @@ class BotAgentDetailCollector
                 continue;
             }
 
-            $byWriteIdentity = $this->foldIntoWriteIdentity($byWriteIdentity, 0, 0, $row);
+            $targets = [[0, 0]];
 
             if ($result instanceof ResolvedUrl) {
-                $byWriteIdentity = $this->foldIntoWriteIdentity($byWriteIdentity, $result->pageUid, $result->languageUid, $row);
+                $targets[] = [$result->pageUid, $result->languageUid];
+            }
+
+            foreach ($targets as [$pageUid, $languageUid]) {
+                $key = implode('|', [$row['date'], $pageUid, $languageUid, $row['bucket']->value, $row['agent']]);
+                $entry = $byWriteIdentity[$key] ?? [
+                    'pageUid' => $pageUid,
+                    'languageUid' => $languageUid,
+                    'bucket' => $row['bucket'],
+                    'agent' => $row['agent'],
+                    'date' => $row['date'],
+                    'hits' => 0,
+                    'hitsSuspicious' => 0,
+                ];
+
+                $entry['hits'] += $row['hits'];
+                $entry['hitsSuspicious'] += $row['hitsSuspicious'];
+                $byWriteIdentity[$key] = $entry;
             }
         }
 
@@ -202,31 +219,5 @@ class BotAgentDetailCollector
             // transient here rather than held per buffered entry.
             $this->repository->upsert($siteIdentifier, $row['pageUid'], $row['languageUid'], $row['bucket']->value, $row['agent'], new DateTimeImmutable($row['date']), $row['hits'], $row['hitsSuspicious']);
         }
-    }
-
-    /**
-     * @param array<string, array{pageUid: int, languageUid: int, bucket: Bucket, agent: string, date: string, hits: int, hitsSuspicious: int}> $byWriteIdentity
-     * @param array{date: string, url: string, bucket: Bucket, agent: string, hits: int, hitsSuspicious: int}                                   $row
-     *
-     * @return array<string, array{pageUid: int, languageUid: int, bucket: Bucket, agent: string, date: string, hits: int, hitsSuspicious: int}>
-     */
-    private function foldIntoWriteIdentity(array $byWriteIdentity, int $pageUid, int $languageUid, array $row): array
-    {
-        $key = implode('|', [$row['date'], $pageUid, $languageUid, $row['bucket']->value, $row['agent']]);
-
-        $entry = $byWriteIdentity[$key] ?? [
-            'pageUid' => $pageUid,
-            'languageUid' => $languageUid,
-            'bucket' => $row['bucket'],
-            'agent' => $row['agent'],
-            'date' => $row['date'],
-            'hits' => 0,
-            'hitsSuspicious' => 0,
-        ];
-
-        $entry['hits'] += $row['hits'];
-        $entry['hitsSuspicious'] += $row['hitsSuspicious'];
-
-        return [...$byWriteIdentity, $key => $entry];
     }
 }

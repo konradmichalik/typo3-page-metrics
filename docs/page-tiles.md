@@ -96,7 +96,9 @@ warning, the point to check whether the scheduled import is still running.
 A sparkline shows a day with no traffic differently from a day the
 extension has no number for at all: the latter is drawn as a gap rather
 than a zero. That window starts where the provider's own data starts, not
-where `retentionDays` (default 400) asked back to.
+where `retentionDays` (default 400) asked back to. Once data is older than
+`retentionDays` it is deleted by the next successful import, and that window
+moves up with it.
 
 ## Annotations
 

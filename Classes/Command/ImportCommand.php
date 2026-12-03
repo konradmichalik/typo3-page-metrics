@@ -14,11 +14,12 @@ declare(strict_types=1);
 namespace KonradMichalik\Typo3PageMetrics\Command;
 
 use DateTimeImmutable;
+use Generator;
 use KonradMichalik\Typo3PageMetrics\Configuration\{PageMetricsSiteConfiguration, SiteConfigurationReader};
-use KonradMichalik\Typo3PageMetrics\Domain\ValueObject\{DateRange, RecordReference, ResolvedUrl, UrlMetric};
-use KonradMichalik\Typo3PageMetrics\Import\RecordAggregate;
-use KonradMichalik\Typo3PageMetrics\Persistence\{AnnotationRepository, DailyMetricsRepository, ImportStateRepository, RecordDailyMetricsRepository, UnresolvedUrlRepository};
-use KonradMichalik\Typo3PageMetrics\Provider\{AnnotationProviderInterface, MetricProviderInterface};
+use KonradMichalik\Typo3PageMetrics\Domain\ValueObject\{DateRange, RecordReference, ResolvedUrl, UnresolvedUrl, UrlMetric};
+use KonradMichalik\Typo3PageMetrics\Import\{DayTracker, FinishedDay, PageAggregate, RecordAggregate};
+use KonradMichalik\Typo3PageMetrics\Persistence\{AnnotationRepository, DailyMetricsRepository, ImportStateRepository, RecordDailyMetricsRepository, RetentionPruner, UnresolvedUrlRepository};
+use KonradMichalik\Typo3PageMetrics\Provider\{AnnotationProviderInterface, DayOrderedMetricProviderInterface, MetricProviderInterface};
 use KonradMichalik\Typo3PageMetrics\Resolver\Resolver;
 use KonradMichalik\Typo3PageMetrics\Service\BotAgentDetailCollector;
 use Symfony\Component\Console\Command\Command;
@@ -30,6 +31,8 @@ use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Site\SiteFinder;
 
 use function count;
+use function max;
+use function preg_match;
 use function sprintf;
 
 /**
@@ -59,6 +62,7 @@ final class ImportCommand extends Command
         private readonly RecordDailyMetricsRepository $recordDailyMetricsRepository,
         private readonly BotAgentDetailCollector $botAgentDetailCollector,
         private readonly ConnectionPool $connectionPool,
+        private readonly RetentionPruner $retentionPruner,
         private readonly iterable $providers,
         private readonly iterable $annotationProviders,
     ) {
@@ -75,6 +79,7 @@ final class ImportCommand extends Command
     {
         $force = (bool) $input->getOption('force');
         $hasFailures = false;
+        $retentionDays = 0;
 
         foreach ($this->siteFinder->getAllSites() as $site) {
             $configuration = $this->siteConfigurationReader->read($site);
@@ -82,6 +87,8 @@ final class ImportCommand extends Command
             if (!$configuration->enabled) {
                 continue;
             }
+
+            $retentionDays = max($retentionDays, $configuration->retentionDays);
 
             // Resolver is a shared, long-lived DI service that caches
             // resolved URLs per instance. Reset once per site so a URL that
@@ -115,11 +122,11 @@ final class ImportCommand extends Command
                     //
                     // The finished days drained before the failure do stay
                     // written, and that is not the symmetry it looks like: a
-                    // provider that throws inside fetch() has committed no
-                    // fact rows at all, because the write phase begins only
-                    // once collectMetrics() has returned. So such a run can
-                    // leave per-crawler detail for days whose own bot metrics
-                    // were never written. Accepted knowingly, because the
+                    // provider that throws inside fetch() and does not emit
+                    // its days in order has committed no fact rows at all,
+                    // because its days are written only once it has been read
+                    // to the end. So such a run can leave per-crawler detail
+                    // for days whose own bot metrics were never written. Accepted knowingly, because the
                     // alternative is buffering the whole retention window
                     // again, which measured 1.9 GB: the next successful run
                     // writes the facts those rows belong to, and the agent
@@ -138,7 +145,24 @@ final class ImportCommand extends Command
             $hasFailures = $this->importAnnotationsForAllProviders($site, $configuration, $output) || $hasFailures;
         }
 
-        return $hasFailures ? Command::FAILURE : Command::SUCCESS;
+        if ($hasFailures) {
+            return Command::FAILURE;
+        }
+
+        $this->pruneExpiredRows($retentionDays);
+
+        return Command::SUCCESS;
+    }
+
+    /**
+     * The longest window of any site, since three tables carry no site. Not
+     * after a failure, so an outage costs no history on top of the missed days.
+     */
+    private function pruneExpiredRows(int $retentionDays): void
+    {
+        if ($retentionDays > 0) {
+            $this->retentionPruner->pruneBefore(new DateTimeImmutable(sprintf('-%d days today', $retentionDays)));
+        }
     }
 
     private function importAnnotationsForAllProviders(Site $site, PageMetricsSiteConfiguration $configuration, OutputInterface $output): bool
@@ -199,20 +223,9 @@ final class ImportCommand extends Command
 
         $range = new DateRange($from, $today);
 
-        // Aggregated in memory, keyed by date|page|language|metric|dimension,
-        // before any upsert() call: two distinct source URLs (e.g. Matomo's
-        // own URL normalization differing from ours, or one direct hit plus
-        // one redirect both landing on the same page/day) must sum into one
-        // total rather than the second upsert() silently overwriting the
-        // first - upsert() is a set operation by design (see its own
-        // docblock), so summing has to happen before it, not in it.
-        [$aggregated, $earliestWithData, $records] = $this->collectMetrics($site, $provider, $configuration, $range);
-
-        // Null when the provider returned nothing at all for the range, in
-        // which case this run establishes no window: it cannot tell an empty
-        // history apart from an empty answer, and an unknown window masks
-        // nothing rather than blanking a whole chart.
-        $covered = null !== $earliestWithData ? new DateRange($earliestWithData, $today) : null;
+        // A day arrives once the provider has moved past it, or at the end
+        // for a provider that does not promise to emit days in order.
+        $days = $this->collectMetrics($site, $provider, $configuration, $range);
 
         $connection = $this->connectionPool->getConnectionForTable('tx_typo3pagemetrics_daily');
 
@@ -243,28 +256,32 @@ final class ImportCommand extends Command
         // sparkline would draw the days nobody fetched as a genuine zero,
         // which is the exact reading the coverage window exists to prevent.
         $yesterday = $today->modify('-1 day');
+        $facts = 0;
 
-        // Records are split by the same day boundary and written inside the
-        // same transaction as that day's page rows, not after all of them.
-        // The cursor moves with each day, so a record loop running afterwards
-        // would have its days already marked imported: a crash between the
-        // two would leave those records permanently missing, because the next
-        // run resumes past them and only --force would go back.
-        $recordsByDay = $records->byDay();
+        // Records are written inside the same transaction as that day's page
+        // rows, not after all of them. The cursor moves with each day, so a
+        // record loop running afterwards would have its days already marked
+        // imported: a crash between the two would leave those records
+        // permanently missing, because the next run resumes past them and
+        // only --force would go back.
+        foreach ($days as $day) {
+            $facts += count($day->rows);
 
-        foreach ($this->groupByDay($aggregated) as $rowsForDay) {
-            $day = $rowsForDay[0]['date']->format('Y-m-d');
-            $recordsForDay = $recordsByDay[$day] ?? [];
-
-            $connection->transactional(function () use ($rowsForDay, $recordsForDay, $identifier, $site, $earliestWithData, $yesterday, $lastImported): void {
-                $this->commitDay($rowsForDay, $identifier, $site, $earliestWithData, $yesterday, $lastImported);
-                $this->commitRecords($recordsForDay, $identifier);
+            $connection->transactional(function () use ($day, $identifier, $site, $yesterday, $lastImported): void {
+                $this->commitDay($day->rows, $identifier, $site, $day->earliestWithData, $yesterday, $lastImported);
+                $this->commitRecords($day->records, $identifier);
             });
         }
 
-        // The tail: whatever collectMetrics() could not yet call finished,
-        // which is the newest day the provider emitted plus anything a
-        // provider that emits out of order left behind.
+        // Null when the provider returned nothing at all for the range, in
+        // which case this run establishes no window: it cannot tell an empty
+        // history apart from an empty answer, and an unknown window masks
+        // nothing rather than blanking a whole chart.
+        $earliestWithData = $days->getReturn();
+        $covered = null !== $earliestWithData ? new DateRange($earliestWithData, $today) : null;
+
+        // The tail of the agent detail: the newest day the provider emitted
+        // plus anything a provider that emits out of order left behind.
         //
         // Deliberately not wrapped in a transaction: flush() resolves every
         // URL it collected before writing it (slug lookups, redirect hops),
@@ -290,14 +307,19 @@ final class ImportCommand extends Command
         // names a host the site configuration does not list, say) otherwise
         // reports the same sentence as a successful run, and the only
         // difference is rows nobody looks at.
-        $output->writeln(sprintf('Imported %d fact(s) for "%s" on site "%s" from %s to %s.', count($aggregated), $identifier, $site->getIdentifier(), $from->format('Y-m-d'), $today->format('Y-m-d')));
+        $output->writeln(sprintf('Imported %d fact(s) for "%s" on site "%s" from %s to %s.', $facts, $identifier, $site->getIdentifier(), $from->format('Y-m-d'), $today->format('Y-m-d')));
     }
 
     /**
-     * Fetches one provider's range and folds it into the per-fact aggregate,
-     * recording unresolved URLs as it goes.
+     * Fetches one provider's range, folds it into the per-fact aggregates and
+     * records unresolved URLs as it goes, and yields each day once nothing
+     * more can be added to it: when a provider that emits its days in order
+     * moves on to a later one, and for every other provider at the end.
      *
-     * The second return value is the earliest day the provider actually
+     * Yielding keeps a first import from holding its whole range in memory:
+     * the caller writes a day before the generator reads on.
+     *
+     * The return value is the earliest day the provider actually
      * returned something for, which is not the same as the earliest day
      * asked about: retentionDays defaults to 400, so a first run requests
      * well over a year of history on a site that may be three weeks old.
@@ -307,26 +329,30 @@ final class ImportCommand extends Command
      * contiguous run of empty days before a provider's first data point is
      * far more often "there was nothing to track yet" than "nobody visited".
      *
-     * The third is the same aggregate for the records a route enhancer
-     * placed below a page. Kept apart rather than folded in: a record is
-     * identified by its table and uid, not by a page, and the same hit
-     * legitimately counts twice, once for the page (which means "this page
-     * and what it renders below it") and once for the record.
+     * The records a route enhancer placed below a page are aggregated apart
+     * from the pages: a record is identified by its table and uid, not by a
+     * page, and the same hit legitimately counts twice, once for the page
+     * (which means "this page and what it renders below it") and once for the
+     * record.
      *
-     * @return array{0: array<string, array{pageUid: int, languageUid: int, date: DateTimeImmutable, metric: string, dimension: string, value: int}>, 1: ?DateTimeImmutable, 2: RecordAggregate}
+     * @return Generator<int, FinishedDay, mixed, ?DateTimeImmutable>
      */
-    private function collectMetrics(Site $site, MetricProviderInterface $provider, PageMetricsSiteConfiguration $configuration, DateRange $range): array
+    private function collectMetrics(Site $site, MetricProviderInterface $provider, PageMetricsSiteConfiguration $configuration, DateRange $range): Generator
     {
         $identifier = $provider->getIdentifier();
-        $aggregated = [];
+        $aggregated = new PageAggregate();
         $records = new RecordAggregate();
-        $earliestWithData = null;
-        $openDay = null;
+        $dayOrdered = $provider instanceof DayOrderedMetricProviderInterface;
+        $days = new DayTracker($identifier, $dayOrdered);
 
         foreach ($provider->fetch($site, $range) as $urlMetric) {
-            if (null === $earliestWithData || $urlMetric->date < $earliestWithData) {
-                $earliestWithData = $urlMetric->date;
+            // Tracking data is attacker-submittable and the unresolved list links it.
+            // Match the raw string: parse_url() misses a scheme behind a leading space.
+            if (1 !== preg_match('~^https?://~i', $urlMetric->url)) {
+                continue;
             }
+
+            $openedDay = $days->observe($urlMetric->date);
 
             // The agent detail a provider hands the collector is bounded by
             // the run, not by the day, and an entry costs about a kilobyte:
@@ -347,9 +373,12 @@ final class ImportCommand extends Command
             // can never have a day written and then added to: the second,
             // smaller date leaves the boundary where it was, and everything
             // still buffered goes out in the final flush.
-            if (null === $openDay || $urlMetric->date > $openDay) {
-                $openDay = $urlMetric->date;
-                $this->botAgentDetailCollector->flushDaysBefore($site->getIdentifier(), $configuration->dropQueryString, $configuration->keepQueryParams, $openDay);
+            if (null !== $openedDay) {
+                $this->botAgentDetailCollector->flushDaysBefore($site->getIdentifier(), $configuration->dropQueryString, $configuration->keepQueryParams, $openedDay);
+
+                if ($dayOrdered) {
+                    yield from $this->finishedDays($aggregated, $records, $openedDay, $days->earliest());
+                }
             }
 
             $result = $this->resolver->resolve($urlMetric->url, $configuration->dropQueryString, $configuration->keepQueryParams);
@@ -363,35 +392,56 @@ final class ImportCommand extends Command
             $isHeadline = null === $urlMetric->dimension || '' === $urlMetric->dimension;
 
             if (!$result instanceof ResolvedUrl) {
-                // Written here, outside every transaction the write phase
-                // opens, on purpose. These rows are diagnostic, not fact
-                // data: nothing draws a number from them, they only answer
-                // "which URLs did this run fail to place". A run whose write
-                // phase then dies is exactly the run whose trail is worth
-                // keeping, and record() is idempotent on
-                // (provider, date, url_hash, metric), so the next run
-                // replaces the row rather than duplicating it and the cap
-                // still holds. That same idempotency is why a dimensioned
-                // fact is not recorded at all: it shares all four key
-                // columns with its headline and would replace the total
-                // already written with a fraction of it.
-                if ($isHeadline) {
-                    $this->unresolvedUrlRepository->record($identifier, $urlMetric->date, $urlMetric->url, $urlMetric->metric, $result->reason, $urlMetric->value, self::UNRESOLVED_CAP_PER_DAY);
-                }
+                $this->recordUnresolved($identifier, $urlMetric, $result, $isHeadline);
 
                 continue;
             }
 
-            $aggregated = $this->accumulate($aggregated, $result->pageUid, $result->languageUid, $urlMetric->date, $urlMetric->metric, $urlMetric->dimension ?? '', $urlMetric->value);
+            $aggregated->add($result->pageUid, $result->languageUid, $urlMetric->date, $urlMetric->metric, $urlMetric->dimension ?? '', $urlMetric->value);
 
-            $aggregated = $this->accumulateShares($aggregated, $result, $urlMetric, $isHeadline);
+            $this->accumulateShares($aggregated, $result, $urlMetric, $isHeadline);
 
             if (null !== $result->record) {
                 $records->add($result->record, $result->languageUid, $urlMetric->date, $urlMetric->metric, $urlMetric->dimension ?? '', $urlMetric->value);
             }
         }
 
-        return [$aggregated, $earliestWithData, $records];
+        yield from $this->finishedDays($aggregated, $records, null, $days->earliest());
+
+        return $days->earliest();
+    }
+
+    private function recordUnresolved(string $identifier, UrlMetric $urlMetric, UnresolvedUrl $result, bool $isHeadline): void
+    {
+        // Written here, outside every transaction the write phase
+        // opens, on purpose. These rows are diagnostic, not fact
+        // data: nothing draws a number from them, they only answer
+        // "which URLs did this run fail to place". A run whose write
+        // phase then dies is exactly the run whose trail is worth
+        // keeping, and record() is idempotent on
+        // (provider, date, url_hash, metric), so the next run
+        // replaces the row rather than duplicating it and the cap
+        // still holds. That same idempotency is why a dimensioned
+        // fact is not recorded at all: it shares all four key
+        // columns with its headline and would replace the total
+        // already written with a fraction of it.
+        if ($isHeadline) {
+            $this->unresolvedUrlRepository->record($identifier, $urlMetric->date, $urlMetric->url, $urlMetric->metric, $result->reason, $urlMetric->value, self::UNRESOLVED_CAP_PER_DAY);
+        }
+    }
+
+    /**
+     * @return Generator<int, FinishedDay>
+     */
+    private function finishedDays(PageAggregate $aggregated, RecordAggregate $records, ?DateTimeImmutable $before, ?DateTimeImmutable $earliestWithData): Generator
+    {
+        $recordsByDay = $records->drain($before);
+
+        foreach ($aggregated->drain($before) as $rows) {
+            $day = $rows[0]['date'];
+
+            yield new FinishedDay($rows, $recordsByDay[$day->format('Y-m-d')] ?? [], $earliestWithData ?? $day);
+        }
     }
 
     /**
@@ -408,26 +458,20 @@ final class ImportCommand extends Command
      * though nothing displays it yet (#85), because a dimension is not
      * backfillable: waiting for the display would leave the display able to
      * speak only for traffic imported after it landed.
-     *
-     * @param array<string, array{pageUid: int, languageUid: int, date: DateTimeImmutable, metric: string, dimension: string, value: int}> $aggregated
-     *
-     * @return array<string, array{pageUid: int, languageUid: int, date: DateTimeImmutable, metric: string, dimension: string, value: int}>
      */
-    private function accumulateShares(array $aggregated, ResolvedUrl $result, UrlMetric $urlMetric, bool $isHeadline): array
+    private function accumulateShares(PageAggregate $aggregated, ResolvedUrl $result, UrlMetric $urlMetric, bool $isHeadline): void
     {
         if (!$isHeadline) {
-            return $aggregated;
+            return;
         }
 
         if ($result->viaRedirect) {
-            $aggregated = $this->accumulate($aggregated, $result->pageUid, $result->languageUid, $urlMetric->date, $urlMetric->metric, self::VIA_REDIRECT_DIMENSION, $urlMetric->value);
+            $aggregated->add($result->pageUid, $result->languageUid, $urlMetric->date, $urlMetric->metric, self::VIA_REDIRECT_DIMENSION, $urlMetric->value);
         }
 
         if ($result->viaRouteEnhancer) {
-            $aggregated = $this->accumulate($aggregated, $result->pageUid, $result->languageUid, $urlMetric->date, $urlMetric->metric, self::VIA_ROUTE_ENHANCER_DIMENSION, $urlMetric->value);
+            $aggregated->add($result->pageUid, $result->languageUid, $urlMetric->date, $urlMetric->metric, self::VIA_ROUTE_ENHANCER_DIMENSION, $urlMetric->value);
         }
-
-        return $aggregated;
     }
 
     /**
@@ -438,27 +482,6 @@ final class ImportCommand extends Command
         foreach ($rows as $row) {
             $this->recordDailyMetricsRepository->upsert($row['record'], $row['languageUid'], $identifier, $row['date'], $row['metric'], $row['value'], $row['dimension']);
         }
-    }
-
-    /**
-     * Splits the run's aggregate into one batch per day, oldest day first,
-     * which is the unit importOneProviderForSite() commits in.
-     *
-     * @param array<string, array{pageUid: int, languageUid: int, date: DateTimeImmutable, metric: string, dimension: string, value: int}> $aggregated
-     *
-     * @return list<list<array{pageUid: int, languageUid: int, date: DateTimeImmutable, metric: string, dimension: string, value: int}>>
-     */
-    private function groupByDay(array $aggregated): array
-    {
-        $byDay = [];
-
-        foreach ($aggregated as $row) {
-            $byDay[$row['date']->format('Y-m-d')][] = $row;
-        }
-
-        ksort($byDay);
-
-        return array_values($byDay);
     }
 
     /**
@@ -503,32 +526,5 @@ final class ImportCommand extends Command
         $stored = $this->importStateRepository->getLastImportedDate($identifier, $site->getIdentifier());
 
         return null !== $stored && $stored > $cursor ? $stored : $cursor;
-    }
-
-    /**
-     * @param array<string, array{pageUid: int, languageUid: int, date: DateTimeImmutable, metric: string, dimension: string, value: int}> $aggregated
-     *
-     * @return array<string, array{pageUid: int, languageUid: int, date: DateTimeImmutable, metric: string, dimension: string, value: int}>
-     */
-    private function accumulate(array $aggregated, int $pageUid, int $languageUid, DateTimeImmutable $date, string $metric, string $dimension, int $value): array
-    {
-        $key = implode('|', [$date->format('Y-m-d'), $pageUid, $languageUid, $metric, $dimension]);
-
-        if (isset($aggregated[$key])) {
-            $aggregated[$key]['value'] += $value;
-
-            return $aggregated;
-        }
-
-        $aggregated[$key] = [
-            'pageUid' => $pageUid,
-            'languageUid' => $languageUid,
-            'date' => $date,
-            'metric' => $metric,
-            'dimension' => $dimension,
-            'value' => $value,
-        ];
-
-        return $aggregated;
     }
 }

@@ -20,7 +20,8 @@ use DateTimeImmutable;
  *
  * One (date, url, metric, value) fact yielded by a MetricProviderInterface,
  * before resolution. This is the deliberately narrow common denominator
- * every provider must fit into.
+ * every provider must fit into. The url must be absolute with an http or
+ * https scheme, the import skips every other fact.
  *
  * @api
  *
