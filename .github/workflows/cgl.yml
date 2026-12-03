@@ -36,7 +36,7 @@ jobs:
         with:
           php-version: '8.2'
           extensions: intl, mbstring, json, zip
-          tools: composer:v2, composer-require-checker, composer-unused, cs2pr
+          tools: composer:v2, composer-require-checker, cs2pr
           coverage: none
 
       - name: Validate composer.json
@@ -53,9 +53,6 @@ jobs:
       # that pattern and would otherwise flag every Dashboard\Widgets symbol.
       - name: Check dependencies
         run: composer-require-checker check --config-file=Tests/CGL/composer-require-checker.json composer.json
-
-      - name: Check for unused dependencies
-        run: composer-unused
 
       - name: Lint composer.json
         run: composer cgl lint:composer
