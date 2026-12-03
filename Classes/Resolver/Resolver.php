@@ -15,6 +15,7 @@ namespace KonradMichalik\Typo3PageMetrics\Resolver;
 
 use KonradMichalik\Typo3PageMetrics\Domain\Enum\UnresolvedReason;
 use KonradMichalik\Typo3PageMetrics\Domain\ValueObject\{ResolvedUrl, UnresolvedUrl};
+use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Site\SiteFinder;
 
 use function explode;
@@ -104,7 +105,7 @@ final class Resolver
         $languageId = $language?->getLanguageId() ?? 0;
         $slug = $this->stripBasePath($path, $language?->getBase()->getPath() ?? $site->getBase()->getPath());
 
-        $pageUid = $this->slugLookup->find($slug, $languageId);
+        $pageUid = $this->slugLookup->find($slug, $languageId, $site);
 
         if (null !== $pageUid) {
             return new ResolvedUrl($pageUid, $languageId, $viaRedirect, false, null);
@@ -135,7 +136,7 @@ final class Resolver
         // hangs below a real page, so requiring its first segment to name one
         // keeps every genuine case and leaves the probes the cheap miss they
         // were.
-        if (UnresolvedReason::Unknown === $reason && null !== $this->ancestorPage($slug, $languageId)) {
+        if (UnresolvedReason::Unknown === $reason && null !== $this->ancestorPage($slug, $languageId, $site)) {
             $match = $this->routeMatcher->match($site, $language, $normalizedUrl, $slug);
 
             if (null !== $match) {
@@ -151,7 +152,7 @@ final class Resolver
      * Reuses the lookup the chain already depends on, so the question costs
      * the one query it would have cost anyway rather than a routing attempt.
      */
-    private function ancestorPage(string $path, int $languageId): ?int
+    private function ancestorPage(string $path, int $languageId, Site $site): ?int
     {
         $firstSegment = explode('/', trim($path, '/'), 2)[0];
 
@@ -159,7 +160,7 @@ final class Resolver
             return null;
         }
 
-        return $this->slugLookup->find('/'.$firstSegment, $languageId);
+        return $this->slugLookup->find('/'.$firstSegment, $languageId, $site);
     }
 
     private function stripBasePath(string $path, string $basePath): string
