@@ -15,12 +15,14 @@ namespace KonradMichalik\Typo3PageMetrics\Tests\Functional\EventListener;
 
 use KonradMichalik\Typo3PageMetrics\EventListener\PageHeaderMetricsRenderer;
 use KonradMichalik\Typo3PageMetrics\Service\PageMetricsUserPreferences;
+use TYPO3\CMS\Backend\Context\{PageContext, PageContextFactory};
 use TYPO3\CMS\Backend\Controller\Event\ModifyPageLayoutContentEvent;
 use TYPO3\CMS\Backend\Routing\Route;
 use TYPO3\CMS\Backend\Template\ModuleTemplateFactory;
 use TYPO3\CMS\Core\Core\SystemEnvironmentBuilder;
 use TYPO3\CMS\Core\Http\{NormalizedParams, ServerRequest};
 use TYPO3\CMS\Core\Localization\LanguageServiceFactory;
+use TYPO3\CMS\Core\Site\Entity\NullSite;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
 /**
@@ -141,7 +143,18 @@ final class PageHeaderMetricsRendererTest extends FunctionalTestCase
         $request = $request->withAttribute('normalizedParams', NormalizedParams::createFromRequest($request));
 
         $moduleTemplate = $this->get(ModuleTemplateFactory::class)->create($request);
-        $event = new ModifyPageLayoutContentEvent($request, $moduleTemplate);
+
+        // TYPO3 14.3.12 added the page context as third constructor argument, 13.4 does not know it
+        if (!class_exists(PageContext::class)) {
+            $event = new ModifyPageLayoutContentEvent($request, $moduleTemplate);
+        } else {
+            $pageContext = $this->get(PageContextFactory::class)->createFromRequest(
+                $request->withAttribute('site', new NullSite()),
+                (int) ($queryParams['id'] ?? 0),
+                $GLOBALS['BE_USER'],
+            );
+            $event = new ModifyPageLayoutContentEvent($request, $moduleTemplate, $pageContext);
+        }
 
         ($this->get(PageHeaderMetricsRenderer::class))($event);
 
