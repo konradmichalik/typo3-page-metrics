@@ -63,6 +63,15 @@ only once the `GIST_TOKEN` secret is configured) — until then, or on a
 pull request, it renders as "invalid" rather than a percentage. That is
 expected, not a broken pipeline.
 
+`autoload-dev` maps `Tests/Unit/` and `Tests/Functional/`, not all of `Tests/`.
+In development mode TYPO3's functional test instance class-maps every PSR-4
+directory of the extension, and `Tests/CGL/vendor` carries its own PHPUnit
+(through `konradmichalik/ttt`). Mapped as a whole, the classes of that copy win
+over the project's PHPUnit and every functional test fails in
+`TestResult::__construct()` (argument #22 must be of type array). For a test
+class in any other directory of `Tests/`, add a PSR-4 entry for that directory
+to `autoload-dev`, never one for `Tests/` itself.
+
 ## TYPO3 setup
 
 For testing the extension against a real backend, you need to set up the TYPO3 instances.
