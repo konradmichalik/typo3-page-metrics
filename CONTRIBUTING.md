@@ -33,8 +33,10 @@ ddev cgl sca:php
 ```
 
 `sca:php` also reports unused code. Delete what is dead, mark public API with
-`@api` in its PHPDoc, and baseline a property only a Fluid template reads in
-`Tests/CGL/phpstan-baseline.neon` with the reason.
+`@api` in its PHPDoc, and ignore a property only a Fluid template reads in
+`Tests/CGL/phpstan.neon`, scoped by identifier and path, with the reason.
+`Tests/CGL/phpstan-baseline.neon` stays empty: it is for existing code when
+adopting a new preset version, never for new code.
 
 ## Run tests
 

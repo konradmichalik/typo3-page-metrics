@@ -23,3 +23,156 @@ parameters:
 
 	type_coverage:
 		constant: 0 # TODO: Remove when PHP 8.3 is minimum requirement
+
+	# Project-specific rule exceptions go below this line, each with a comment explaining why.
+	ignoreErrors:
+		-
+			# The locked core (14.3.12) takes the page context as third constructor argument.
+			# The test passes two only on cores without PageContext, so this branch does not run here.
+			message: '#^Class TYPO3\\CMS\\Backend\\Controller\\Event\\ModifyPageLayoutContentEvent constructor invoked with 2 parameters, 3 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: ../Functional/EventListener/PageHeaderMetricsRendererTest.php
+		-
+			# typePerfect flags handleRequest()'s ServerRequestInterface parameter
+			# as "too wide" because today only the concrete TYPO3\CMS\Core\Http\
+			# ServerRequest ever flows through the backend AJAX route dispatcher.
+			# The interface is intentional, not an oversight: every core backend
+			# controller type-hints ServerRequestInterface for exactly this
+			# reason, since any request-decorating PSR-15 middleware could pass a
+			# different ServerRequestInterface implementation, which would throw
+			# a TypeError against the concrete class. Narrowing back to the
+			# concrete type would reintroduce that fragility.
+			identifier: typePerfect.narrowPublicClassMethodParamType
+			count: 1
+			path: ../../Classes/Controller/Ajax/PageMetricsTilesController.php
+		-
+			# Same reasoning, same route dispatcher, for the preferences write.
+			identifier: typePerfect.narrowPublicClassMethodParamType
+			count: 1
+			path: ../../Classes/Controller/Ajax/PageMetricsPreferencesController.php
+		-
+			# itemsProcFunc has a fixed, framework-mandated signature -
+			# array &$parameters passed by reference - the same contract TYPO3
+			# core's own TcaSystemLanguageCollector::populateAvailableSiteLanguages()
+			# implements. Not a code smell, just not expressible any other way.
+			identifier: ergebnis.noParameterPassedByReference
+			count: 1
+			path: ../../Classes/UserFunction/AnnotationSiteItemsProcFunc.php
+		-
+			identifier: ergebnis.noParameterPassedByReference
+			count: 1
+			path: ../../Classes/UserFunction/AnnotationCategoryItemsProcFunc.php
+		-
+			# MetricDefinition, RateMetricDefinition, MetricTile and UrlMetric are
+			# `@api` value objects whose trailing optional parameters (polarity,
+			# group, breakdown / dimension) carry the overwhelmingly common case
+			# as their defaults:
+			# almost every metric is one where a rise is an improvement, and
+			# almost every UrlMetric has no dimension. Removing the default would
+			# force every call site, including third-party providers and tile
+			# listeners, to spell out that common case for no correctness
+			# benefit - the constructor is not ambiguous, its optional fields are
+			# a trailing tail. Accepted as an intentional, already-tested
+			# API shape rather than a defect. MetricTile's fourth is
+			# previousPeriodCovered, which defaults for the same reason again: a
+			# listener-built tile brought its own numbers and knows no import
+			# window, and making it required would break every existing
+			# ModifyMetricTilesEvent listener. TopPage, which is not `@api` and
+			# has exactly one call site, deliberately does not get a default.
+			identifier: ergebnis.noConstructorParameterWithDefaultValue
+			count: 3
+			path: ../../Classes/Domain/ValueObject/MetricDefinition.php
+		-
+			identifier: ergebnis.noConstructorParameterWithDefaultValue
+			count: 2
+			path: ../../Classes/Domain/ValueObject/RateMetricDefinition.php
+		-
+			# The sixth is recordFormattedValue, and it defaults for the two
+			# reasons together: it is empty on almost every page, because
+			# almost no page has records below it, and this is the `@api`
+			# constructor, so a required parameter would break every existing
+			# ModifyMetricTilesEvent listener for a field a listener-built
+			# tile has no way to know. The seventh is source, for the second
+			# of those reasons alone: a listener-built tile comes from no
+			# provider, so there is no name for its popover to show and an
+			# empty string is the honest value rather than a placeholder.
+			identifier: ergebnis.noConstructorParameterWithDefaultValue
+			count: 7
+			path: ../../Classes/Domain/ValueObject/MetricTile.php
+		-
+			identifier: ergebnis.noConstructorParameterWithDefaultValue
+			count: 1
+			path: ../../Classes/Domain/ValueObject/UrlMetric.php
+		-
+			# ResolvedUrl, same reasoning: `@api`, and $record is a field only
+			# the resolver can fill. A required parameter would break every
+			# third-party caller on upgrade for a value none of them has.
+			identifier: ergebnis.noConstructorParameterWithDefaultValue
+			count: 1
+			path: ../../Classes/Domain/ValueObject/ResolvedUrl.php
+		-
+			# Annotation, same reasoning, five times over: category, dateUntil,
+			# pageUid, includeSubpages and collapsedCount all default to what
+			# every annotation in this extension was before they existed - a
+			# site-wide release on a single day, standing for itself alone.
+			# Without the defaults every existing provider and every test
+			# fixture would have to restate that, and a third-party
+			# AnnotationProviderInterface implementation would break on upgrade
+			# for describing exactly the case it already described.
+			identifier: ergebnis.noConstructorParameterWithDefaultValue
+			count: 5
+			path: ../../Classes/Domain/ValueObject/Annotation.php
+		-
+			# LogLine has 10 same-shaped scalar/nullable-scalar parameters
+			# (ip, method, target, protocol, status, bytesSent, referer,
+			# userAgent, host, ...). Positional construction in tests would be
+			# exactly the kind of adjacent-parameter transposition named
+			# arguments exist to prevent - each fixture only overrides the one
+			# or two fields the test cares about. Accepted as safer than the
+			# rule it violates.
+			identifier: ergebnis.noNamedArgument
+			count: 10
+			path: ../../Tests/Unit/Analysis/Aggregate/AggregatorTest.php
+		-
+			identifier: ergebnis.noNamedArgument
+			count: 10
+			path: ../../Tests/Unit/Analysis/Guard/PathHeuristicGuardTest.php
+		-
+			identifier: ergebnis.noNamedArgument
+			count: 20
+			path: ../../Tests/Unit/Analysis/Parser/LogLineTest.php
+		-
+			identifier: ergebnis.noNamedArgument
+			count: 10
+			path: ../../Tests/Unit/Analysis/Taxonomy/BotTaxonomyTest.php
+		-
+			# Read by the Fluid templates, which PHPStan does not follow.
+			identifier: shipmonk.deadProperty.neverRead
+			count: 10
+			path: ../../Classes/Domain/ValueObject/BeforeAfterComparison.php
+		-
+			# Read by the Fluid templates, which PHPStan does not follow.
+			identifier: shipmonk.deadProperty.neverRead
+			count: 6
+			path: ../../Classes/Domain/ValueObject/DayComparison.php
+		-
+			# Read by the Fluid templates, which PHPStan does not follow.
+			identifier: shipmonk.deadProperty.neverRead
+			count: 5
+			path: ../../Classes/Domain/ValueObject/DayMetricValue.php
+		-
+			# Read by the Fluid templates, which PHPStan does not follow.
+			identifier: shipmonk.deadProperty.neverRead
+			count: 1
+			path: ../../Classes/Domain/ValueObject/Insight.php
+		-
+			# Read by the Fluid templates, which PHPStan does not follow.
+			identifier: shipmonk.deadProperty.neverRead
+			count: 1
+			path: ../../Classes/Domain/ValueObject/TopPage.php
+		-
+			# Per-day row like AgentDailyAggregate::$date. The URL tables sum over days and do not read it.
+			identifier: shipmonk.deadProperty.neverRead
+			count: 1
+			path: ../../Classes/Analysis/Aggregate/UrlDailyAggregate.php
