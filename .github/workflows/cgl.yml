@@ -24,43 +24,6 @@ permissions:
 
 jobs:
   cgl:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          # `cgl lint:editorconfig` runs `ec --git-only` and needs the full history.
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Setup PHP
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
-        with:
-          php-version: '8.2'
-          extensions: intl, mbstring, json, zip
-          tools: composer:v2, cs2pr
-          coverage: none
-
-      - name: Validate composer.json
-        run: composer validate
-
-      # `composer install` triggers post-install-cmd, which installs Tests/CGL.
-      - name: Install dependencies
-        run: composer install --no-progress --no-interaction
-
-      - name: Lint composer.json
-        run: composer cgl lint:composer
-
-      - name: Lint Editorconfig
-        run: composer cgl lint:editorconfig
-
-      - name: Lint PHP
-        run: composer cgl lint:php -- --format checkstyle | cs2pr
-
-      - name: SCA PHP
-        run: composer cgl sca:php -- --error-format github
-
-      - name: Dependency analysis
-        run: composer cgl analyze:dependencies
-
-      - name: Run Rector migration
-        run: composer cgl migration:rector -- --dry-run
+    uses: konradmichalik/reusable-github-actions/.github/workflows/cgl-test.yml@4fc276155ef99a45885311ff9fb0971cf3ae72ab # 1.1.1
+    permissions:
+      contents: read
