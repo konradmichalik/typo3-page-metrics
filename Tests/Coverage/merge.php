@@ -20,8 +20,8 @@ declare(strict_types=1);
  * so `composer test:coverage` runs both with --coverage-php and hands the
  * two serialised CodeCoverage objects to this script.
  *
- * Writes a merged Clover report plus the shields.io endpoint JSON backing
- * the README badge, and prints every file that is not fully covered.
+ * Writes a merged Clover report and prints every file that is not fully
+ * covered.
  */
 
 use SebastianBergmann\CodeCoverage\CodeCoverage;
@@ -106,20 +106,6 @@ foreach ($coverage->getData()->lineCoverage() as $file => $lines) {
 }
 
 $percent = 0 === $executable ? 100.0 : round($executed / $executable * 100, 2);
-
-// shields.io endpoint schema, see https://shields.io/badges/endpoint-badge
-file_put_contents($coverageDir.'/badge.json', json_encode([
-    'schemaVersion' => 1,
-    'label' => 'coverage',
-    'message' => sprintf('%s%%', rtrim(rtrim(number_format($percent, 2, '.', ''), '0'), '.')),
-    'color' => match (true) {
-        $percent >= 95.0 => 'brightgreen',
-        $percent >= 90.0 => 'green',
-        $percent >= 75.0 => 'yellow',
-        $percent >= 50.0 => 'orange',
-        default => 'red',
-    },
-], \JSON_THROW_ON_ERROR | \JSON_PRETTY_PRINT)."\n");
 
 printf("Lines: %.2f%% (%d/%d)\n", $percent, $executed, $executable);
 

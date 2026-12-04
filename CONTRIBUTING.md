@@ -54,14 +54,8 @@ ddev composer test:coverage
 
 `test:coverage` runs the unit and functional suites separately and merges
 the two results, because neither alone describes the extension. It writes
-`.Build/coverage/clover.xml` plus the shields.io endpoint JSON behind the
-README badge, and lists every file under `Classes/` that is not fully
-covered.
-
-The README's Coverage badge is only updated by CI on a push to `main` (and
-only once the `GIST_TOKEN` secret is configured) — until then, or on a
-pull request, it renders as "invalid" rather than a percentage. That is
-expected, not a broken pipeline.
+`.Build/coverage/clover.xml` and lists every file under `Classes/` that is
+not fully covered.
 
 `autoload-dev` maps `Tests/Unit/` and `Tests/Functional/`, not all of `Tests/`.
 In development mode TYPO3's functional test instance class-maps every PSR-4
