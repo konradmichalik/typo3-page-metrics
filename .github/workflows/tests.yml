@@ -19,44 +19,19 @@ concurrency:
   # pull request whose head branch happens to be named `main`.
   cancel-in-progress: ${{ (github.head_ref || github.ref_name) != 'main' }}
 
+permissions:
+  contents: read
+
 jobs:
   tests:
-    name: PHP ${{ matrix.php-version }}, TYPO3 ${{ matrix.typo3-version }} & ${{ matrix.dependencies }} dependencies
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        php-version: ['8.2', '8.3', '8.4', '8.5', '8.6']
-        typo3-version: ['^13.4', '^14.0']
-        dependencies: ['highest', 'lowest']
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ matrix.php-version }}
-          # pdo_sqlite/sqlite3 back the functional suite, see phpunit.functional.xml
-          extensions: intl, mbstring, json, zip, pdo_sqlite, sqlite3
-          coverage: none
-          tools: composer:v2
-
-      - name: Validate composer.json
-        run: composer validate --no-check-lock
-
-      # Pinning cms-core pins the whole cms-* family: every typo3/cms-<x> release
-      # requires its matching core version, so one constraint selects the line.
-      - name: Install dependencies (TYPO3 ${{ matrix.typo3-version }}, ${{ matrix.dependencies }})
-        uses: ramsey/composer-install@v4
-        with:
-          dependency-versions: ${{ matrix.dependencies }}
-          composer-options: --no-audit --with=typo3/cms-core:"${{ matrix.typo3-version }}"
-
-      - name: Unit tests
-        run: composer test:unit
-
-      - name: Functional tests
-        run: composer test:functional
+    uses: konradmichalik/reusable-github-actions/.github/workflows/tests-typo3.yml@4fc276155ef99a45885311ff9fb0971cf3ae72ab # 1.1.1
+    permissions:
+      contents: read
+    with:
+      php-versions: '["8.2", "8.3", "8.4", "8.5", "8.6"]'
+      typo3-versions: '["13.4", "14.0"]'
+      # The badge below goes to a gist, not to Coveralls.
+      coveralls: false
 
   coverage:
     name: Coverage
@@ -67,10 +42,12 @@ jobs:
       GIST_ID: ecbc8f47725de8c7cc37bdd9770c7e74
       GIST_TOKEN: ${{ secrets.GIST_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.2'
           extensions: intl, mbstring, json, zip, pdo_sqlite, sqlite3
