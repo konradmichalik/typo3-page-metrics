@@ -39,17 +39,17 @@ use function sprintf;
 final readonly class GoalConfigurationParser
 {
     /**
-     * A goal id is copied verbatim into the stored metric identifier
-     * (matomo.goal.<id>.conversions), so anything that would make that
-     * identifier ambiguous or unsearchable is rejected here rather than
-     * written into the fact table.
-     */
-    /**
      * The only provider whose API reports a goal's revenue alongside its
      * conversions in the response this extension already asks for.
      */
     private const PROVIDER_WITH_REVENUE = 'matomo';
 
+    /**
+     * A goal id is copied verbatim into the stored metric identifier
+     * (matomo.goal.<id>.conversions), so anything that would make that
+     * identifier ambiguous or unsearchable is rejected here rather than
+     * written into the fact table.
+     */
     private const ID_PATTERN = '/^[A-Za-z0-9_.-]+$/';
 
     /**
