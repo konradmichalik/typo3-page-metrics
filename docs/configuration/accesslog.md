@@ -89,11 +89,11 @@ Every line `BotTaxonomy` can classify is sorted into one of five buckets and rep
 - **`bot.social`**: social platforms generating link previews.
 - **`bot.tool`**: SEO tools, monitoring services and generic HTTP clients.
 
-All five are `machine` metrics, so the page module folds them into one **Bot traffic** tile that breaks down when opened; the two AI buckets additionally get their own tile, counted in both places. See [Bot traffic](../page-tiles.md#bot-traffic).
+All five are `machine` metrics, so the page module folds them into one **Bot traffic** tile that breaks down when opened; the two AI buckets additionally get their own tile, counted in both places. See [Bot traffic](../usage/page-tiles.md#bot-traffic).
 
 These are counted differently from `accesslog.pageviews` on purpose: a bot hit counts regardless of HTTP status or method, since a bot hitting a dead link or backend probe is exactly the traffic these metrics exist to surface. A similar but not identical static-asset exclusion still applies (pageviews also excludes `.pdf`/`.xml`/`.json`/`.txt`, the bot filter doesn't), so `/robots.txt` can be bucketed as bot traffic despite being excluded from pageviews.
 
-Which specific bot made those hits, and whether its request path looked spoofed (a known bot's user agent paired with a path real bots don't use), is recorded in `tx_typo3pagemetrics_bot_agent_daily`, one row per site/page/day/bucket/agent, with a `hits_suspicious` column. The two AI buckets surface that detail in their tiles, see [AI chatbots and AI crawlers](../page-tiles.md#ai-chatbots-and-ai-crawlers). The other three buckets' agents, and the spoofing count of all five, are queryable only in the database today.
+Which specific bot made those hits, and whether its request path looked spoofed (a known bot's user agent paired with a path real bots don't use), is recorded in `tx_typo3pagemetrics_bot_agent_daily`, one row per site/page/day/bucket/agent, with a `hits_suspicious` column. The two AI buckets surface that detail in their tiles, see [AI chatbots and AI crawlers](../usage/page-tiles.md#ai-chatbots-and-ai-crawlers). The other three buckets' agents, and the spoofing count of all five, are queryable only in the database today.
 
 For ad-hoc inspection of a log file without touching the database, use:
 

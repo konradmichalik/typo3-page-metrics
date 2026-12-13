@@ -70,7 +70,7 @@ corrections to those days.
 
 Every import also splits a page's sessions by where they came from, shown as
 a breakdown in the sessions tile's popover (see
-[Where visitors came from](../page-tiles.md#where-visitors-came-from)).
+[Where visitors came from](../usage/page-tiles.md#where-visitors-came-from)).
 Nothing has to be configured for it.
 
 It is one additional report per import, covering the whole range at once

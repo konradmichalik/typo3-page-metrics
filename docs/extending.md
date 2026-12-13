@@ -80,7 +80,7 @@ A tile you contribute through `ModifyMetricTilesEvent` rather than through a pro
 | `LowerIsBetter` | bounce rate, error counts |
 | `Neutral` | anything whose direction is not a judgement, such as an average time on page |
 
-The arrow icon beside a row always follows the actual direction, so `LowerIsBetter` shows a down arrow in green rather than inverting the arrow. The one icon above a whole trend widget is the exception and points by improvement, see [Movement, not direction](dashboard-widgets.md#movement-not-direction).
+The arrow icon beside a row always follows the actual direction, so `LowerIsBetter` shows a down arrow in green rather than inverting the arrow. The one icon above a whole trend widget is the exception and points by improvement, see [Movement, not direction](usage/dashboard-widgets.md#movement-not-direction).
 
 `MetricDefinition` takes this parameter. `RateMetricDefinition` does not: a rate cannot be summed, so there is nothing for a machine-side rate to fold into, and a parameter nothing reads is a promise nothing keeps. Note that `MetricDefinition::$maxDimensions` was removed in the same change: it was never read. A positional call that passed it now fails loudly instead of silently landing in `polarity`.
 
@@ -123,7 +123,7 @@ Both `MetricDefinition` and `RateMetricDefinition` take it, appended last in eac
 ## Metrics that depend on the site
 
 `getMetricDefinitions()` describes the metrics a provider has everywhere. Some
-do not exist everywhere: a [goal](page-tiles.md#goal-tiles) exists only because
+do not exist everywhere: a [goal](usage/page-tiles.md#goal-tiles) exists only because
 an operator configured it on one site, with a label and a polarity of that
 site's choosing, so no static list can describe it.
 

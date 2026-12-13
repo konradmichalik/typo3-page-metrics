@@ -82,7 +82,7 @@ data migration, the same as for any other metric identifier.
 
 Every import also splits a page's visits by where they came from, shown as a
 breakdown in the visits tile's popover (see
-[Where visitors came from](../page-tiles.md#where-visitors-came-from)).
+[Where visitors came from](../usage/page-tiles.md#where-visitors-came-from)).
 Nothing has to be configured for it.
 
 Matomo's `referrerType` values map onto the shared channel vocabulary like

@@ -3,7 +3,7 @@
 Opening **Web → Page** and selecting a page shows metric tiles below the page
 title, fetched via AJAX after the page module itself has loaded.
 
-![Page metrics tiles below the page title, with the period switch above them](img/page-tiles.png)
+![Page metrics tiles below the page title, with the period switch above them](../images/page-tiles.png)
 
 ## Period switch
 
@@ -30,7 +30,7 @@ bounce-rate tile. Pages or periods with no data are excluded from the
 comparison, which needs at least two pages to appear and five to name a
 band.
 
-![Sparkline popover for the Visits tile, showing last day/previous day/peak/average and a dated tooltip](img/page-tiles-sparkline-popover.png)
+![Sparkline popover for the Visits tile, showing last day/previous day/peak/average and a dated tooltip](../images/page-tiles-sparkline-popover.png)
 
 Annotations falling in the shown range are marked as dashed lines (a single
 day) or a strip along the bottom (a range). See [Annotations](#annotations).
@@ -40,7 +40,7 @@ day) or a strip along the bottom (a range). See [Annotations](#annotations).
 When the access-log provider is configured, its five bot buckets fold into
 one grey **Bot traffic** tile rather than five extra ones; the popover
 breaks down what each bucket counts. See [bot traffic
-metrics](providers/accesslog.md#bot-traffic-metrics) for what each bucket
+metrics](../configuration/accesslog.md#bot-traffic-metrics) for what each bucket
 is.
 
 ### AI chatbots and AI crawlers
@@ -52,7 +52,7 @@ number (`GPTBot`, `ClaudeBot`, `ChatGPT-User`, ...) with a short description
 on hover, drawn from the agent detail the import records. Neither tile is
 benchmarked against the rest of the site, being crawled more is not an
 achievement. See [Audience and machine
-metrics](extending.md#audience-and-machine-metrics) for how a provider
+metrics](../extending.md#audience-and-machine-metrics) for how a provider
 marks a metric as one or the other.
 
 ## Goal tiles
@@ -61,8 +61,8 @@ A configured Matomo goal or GA4 key event gets its own tile behind the
 traffic tiles, labelled as the operator named it, with a revenue tile
 alongside if the goal carries one. A goal's polarity is configurable, since
 not every goal should read as "more is better", see
-[Polarity](extending.md#polarity). Configuration is per provider: [Matomo
-goals](providers/matomo.md#goals), [GA4 key events](providers/ga4.md#key-events).
+[Polarity](../extending.md#polarity). Configuration is per provider: [Matomo
+goals](../configuration/matomo.md#goals), [GA4 key events](../configuration/ga4.md#key-events).
 
 ## Where visitors came from
 
@@ -79,8 +79,8 @@ by traffic channel, always in the same order:
 | `Other` | Traffic the provider could not place |
 
 Both providers map their own vocabulary onto this list; provider-specific
-edge cases are documented per provider: [Matomo](providers/matomo.md#traffic-channels),
-[GA4](providers/ga4.md#traffic-channels). A channel with no traffic in the
+edge cases are documented per provider: [Matomo](../configuration/matomo.md#traffic-channels),
+[GA4](../configuration/ga4.md#traffic-channels). A channel with no traffic in the
 period is left out.
 
 ## Data age

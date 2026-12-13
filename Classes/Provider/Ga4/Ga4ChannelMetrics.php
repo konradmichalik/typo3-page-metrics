@@ -58,7 +58,7 @@ final readonly class Ga4ChannelMetrics
      * one place the two can genuinely disagree is an untagged paid search
      * click, which Matomo types as plain search. That is a property of
      * Matomo's referrer detection, not something this map can repair, and it
-     * is written down in docs/providers/matomo.md rather than papered over.
+     * is written down in docs/configuration/matomo.md rather than papered over.
      *
      * Organic video and shopping fold into referral because that is what
      * Matomo makes of a youtube.com or a shop referrer: a website.

@@ -7,10 +7,10 @@ conditional: on installations without EXT:dashboard, none of this loads (see
 `Configuration/Services.php`).
 
 Each widget lists every site that has a configured metric provider and whose
-root page the backend user may show (see [Security](security.md#dashboard-widgets)),
+root page the backend user may show (see [Security](../configuration/access.md#dashboard-widgets)),
 and is skipped entirely for other sites.
 
-![A dashboard created from the Page Metrics preset](img/dashboard-widgets.png)
+![A dashboard created from the Page Metrics preset](../images/dashboard-widgets.png)
 
 | Widget | Identifier | Shows | Fixed period | Configurable |
 | --- | --- | --- | --- | --- |
@@ -120,7 +120,7 @@ Unlike the page module, a dashboard widget covers one site per row, so its date 
 
 ## Movement, not direction
 
-The trend widget ranks by whether a page improved or declined, not by whether its number went up or down. The two only coincide for a metric where higher is better: a rising bounce rate is a decline, and a page whose bounce rate fell shows a green down arrow. Which way round a metric reads is set by its provider, see [Polarity](extending.md#polarity).
+The trend widget ranks by whether a page improved or declined, not by whether its number went up or down. The two only coincide for a metric where higher is better: a rising bounce rate is a decline, and a page whose bounce rate fell shows a green down arrow. Which way round a metric reads is set by its provider, see [Polarity](../extending.md#polarity).
 
 A metric with no polarity of its own, such as an average time on page, has no improvement to rank by, so for those the setting falls back to its literal direction meaning.
 
@@ -136,7 +136,7 @@ The floor is in the metric's own unit, so it is views for a count and percentage
 
 What survives is ordered by how far it moved, weighted by the traffic behind it, never by the percentage. For a rate the traffic behind it is the denominator: a bounce rate that swung forty points on five entries is not the same event as one that swung ten on two thousand, and the widget says so by putting the second one first.
 
-Each provider sets these for its own metrics (see [Significance](extending.md#significance)); a metric that names none gets a tenth with no floor. The built-in figures are deliberately half of Matomo's, since a TYPO3 site is usually smaller than the Matomo Cloud volumes those were calibrated on. They may still be wrong for a particular installation.
+Each provider sets these for its own metrics (see [Significance](../extending.md#significance)); a metric that names none gets a tenth with no floor. The built-in figures are deliberately half of Matomo's, since a TYPO3 site is usually smaller than the Matomo Cloud volumes those were calibrated on. They may still be wrong for a particular installation.
 
 An empty widget is therefore a real answer, not a fault: it says nothing moved far enough this period.
 
@@ -172,7 +172,7 @@ page. "Include subpages" only has an effect once a page level is set.
 A page at the top of "Most viewed pages" is the busiest one, which is not
 necessarily the one that earns anything. The **Goal column** setting adds a
 second column beside the traffic, carrying one of the site's own configured
-[goals](providers/matomo.md#goals) over the same period and for the same
+[goals](../configuration/matomo.md#goals) over the same period and for the same
 pages, so a page with a tenth of the traffic and ten times the conversion
 rate is visible as the more interesting row.
 
@@ -189,7 +189,7 @@ reports, it does not sort.
 
 A page that converted nothing shows a zero rather than an empty cell. The
 import writes no row for a page with no conversions (see
-[Goals](providers/matomo.md#goals)), so the absence of a row is how "it did
+[Goals](../configuration/matomo.md#goals)), so the absence of a row is how "it did
 not happen" is stored, and it is the same zero the page's own goal tile
 shows in the page module. An empty cell would claim something else, namely
 that nobody measured.
@@ -213,4 +213,4 @@ improvements, Biggest declines), then Most viewed pages and Not found pages,
 with the annotations widget last.
 The compact chart and trend widgets can each appear more than once with
 different settings pre-configured, see
-[Configuration/Backend/DashboardPresets.php](../Configuration/Backend/DashboardPresets.php).
+[Configuration/Backend/DashboardPresets.php](../../Configuration/Backend/DashboardPresets.php).
