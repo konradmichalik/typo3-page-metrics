@@ -44,7 +44,7 @@ doing" without leaving the backend.
 - Annotations, derived from TYPO3's own record history (a page edited, a
   redirect created), imported (e.g. Matomo release markers) or created by
   hand, categorised, optionally spanning days or scoped to one page, and
-  marked on every sparkline, see [Annotations](docs/usage/page-tiles.md#annotations)
+  marked on every sparkline, see [Annotations](docs/usage/page-tiles.md#explain-a-change-with-markers)
 - Goal conversions per page, from Matomo goals or GA4 key events, as a tile
   of their own beside the traffic ones, with optional revenue, see
   [Goal tiles](docs/usage/page-tiles.md#goal-tiles)
@@ -97,13 +97,13 @@ URLs are stored without a site. Markers an editor wrote are never deleted.
 
 Name a storage page under `pageMetrics.annotations.storagePid` and editors can
 add their own markers straight from the page module, see
-[Adding a marker](docs/usage/page-tiles.md#adding-a-marker).
+[Adding a marker](docs/usage/page-tiles.md#add-a-marker).
 
 ## 🚀 Quick start
 
 Run the import (also schedulable via the TYPO3 Scheduler). The same command
 imports both metrics and any annotations from a registered provider (e.g.
-Matomo release markers, see [Page module tiles](docs/usage/page-tiles.md#annotations)):
+Matomo release markers, see [Page module tiles](docs/usage/page-tiles.md#explain-a-change-with-markers)):
 
 ```bash
 vendor/bin/typo3 page-metrics:import
