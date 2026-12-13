@@ -36,7 +36,7 @@ The numeric property ID from *Admin → Property Details*, not the `G-` measurem
 serviceAccountKeyFilePath: '%env(GA4_KEY_FILE_PATH)%'
 ```
 
-The path to a Google Cloud service-account JSON key with read access to the property's Data API, never inline credentials. The file must be readable and contain `client_email` and `private_key`. Keep it outside the webroot and version control, and set the path through an environment variable.
+The path to a Google Cloud service-account JSON key with read access to the property's Data API, never inline credentials. The file must be readable and contain `client_email` and `private_key`. Keep it outside the webroot and version control, and set the path through an environment variable, never as a literal path or inline content in `config.yaml`.
 
 <details>
 <summary>Setting up the service account, the key file and DDEV</summary>
@@ -49,7 +49,7 @@ A service account is Google's mechanism for server-to-server access, without a h
 1. **Grant the service account access to the property.** In [Google Analytics](https://analytics.google.com), go to *Admin → Property Access Management* (or *Account Access Management* if the property-level one is not visible) and add the service account's email address (the `...@<project>.iam.gserviceaccount.com` one from the JSON key) with role **Viewer**. Without this step every import fails with an authentication or permission error; the JSON key alone is not enough.
 1. **Note the property ID.** In *Admin → Property Details*, copy the numeric property ID (not the `G-` measurement ID from the data stream).
 
-Place the key file outside the webroot and outside version control, and reference its path through an environment variable, never as a literal path or inline content in `config.yaml`.
+Place the key file as described under [`serviceAccountKeyFilePath`](#serviceaccountkeyfilepath).
 
 For local development with DDEV, `.env` or `.env.local` files are not always read by every project's dotenv setup (some, like the default adapter of `helhum/dotenv-connector`, load only a single `.env` file with no cascade). Setting the variable in `.ddev/config.local.yaml` under `web_environment` works regardless of the project's PHP-level environment loading, since it is injected at the container level:
 

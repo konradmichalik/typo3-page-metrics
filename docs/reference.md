@@ -9,7 +9,7 @@ The console commands of the extension. Run them with `vendor/bin/typo3`, in DDEV
 
 ## `page-metrics:import`
 
-Imports page metrics and annotations from the providers configured for each site, from the last imported day up to today. Schedule it in the TYPO3 Scheduler with the task "Execute console commands".
+Imports page metrics and annotations from the providers configured for each site, from the day after the last imported one up to today. Schedule it in the TYPO3 Scheduler with the task "Execute console commands".
 
 ```bash
 vendor/bin/typo3 page-metrics:import [--force]
@@ -28,10 +28,11 @@ Imported 64 fact(s) for "accesslog" on site "main" from 2025-11-08 to 2026-12-13
 Imported 8 annotation(s) for site "main".
 ```
 
-- Sites with `pageMetrics.enabled` off are skipped. Without stored state, or with `--force`, a provider starts [`retentionDays`](configuration.md#retentiondays) before today.
+- Sites with `pageMetrics.enabled` off are skipped. Without stored state a provider starts [`retentionDays`](configuration.md#retentiondays) before today, as with `--force`.
 - Annotations always cover the full retention window, because they are one request and stored idempotently.
-- A failing site or provider is reported as `Failed to import provider "<provider>" for site "<site>": <message>` and the run continues with the next one. The command then exits with `1`.
-- Only a run without failures deletes rows older than the longest `retentionDays` of all sites, so an outage costs no history on top of the missed days.
+- A failing provider is reported as `Failed to import provider "<provider>" for site "<site>": <message>`, a failing annotation import as `Failed to import annotations for site "<site>": <message>`. The run continues with the next one and then exits with `1`.
+- A malformed `pageMetrics` configuration is not caught: it aborts the whole run at that site, before later sites are imported and without pruning. See [Configuration](configuration.md).
+- Only a run without failures deletes rows older than the longest `retentionDays` of all enabled sites, so an outage costs no history on top of the missed days.
 - GA4 may revise its last 24 to 48 hours. Run `--force` periodically to pick up those corrections, see [GA4](configuration/ga4.md).
 
 ## `page-metrics:analyze`
@@ -44,7 +45,7 @@ vendor/bin/typo3 page-metrics:analyze [--since=<YYYY-MM-DD>] [--top=<n>] [--] <p
 
 | Argument or option | Default | Meaning |
 | --- | --- | --- |
-| `paths` | required | One or more log files or directories. Directories are searched recursively for readable files whose name looks like a log (`access`, `error` or `varnish` as a name part, or a `.log` extension) |
+| `paths` | required | One or more log files or directories. Directories are searched recursively for readable files whose name looks like a log (`access`, `error` or `varnish` as a name part, or `.log` in the name, such as `x.log`, `x.log.1` or `x.log.gz`) |
 | `--since` | none | Only entries on or after this date, as `YYYY-MM-DD` |
 | `--top` | `10` | Rows per agent and URL table, at least 1 |
 
@@ -139,6 +140,6 @@ Top URLs: ai_crawler
 
 </details>
 
-The overview has one row per bot bucket (see [Bot traffic metrics](configuration/accesslog.md#bot-traffic-metrics)) with hits, successful and forbidden responses and suspicious hits: a known bot's user agent on a path real bots do not use. The agent and URL tables follow per bucket.
+The overview has one row per bot bucket (see [Bot traffic metrics](configuration/accesslog.md#bot-traffic-metrics)) with hits, successful and forbidden responses and suspicious hits: a known bot's user agent on a path real bots do not use. An agent table follows per bucket, and a top-URL table for each of the two AI buckets.
 
 The command exits with `1` when `--since` is not a valid `YYYY-MM-DD` date, when no readable log file is found, or when no line was counted, for example because `--since` lies after the last entry. A file that becomes unreadable while it is read is skipped with a warning.

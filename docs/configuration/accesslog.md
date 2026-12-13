@@ -32,7 +32,7 @@ Passed to PHP's `glob()`, so a rotated set like `access.log`, `access.log.1` and
 
 ## Running it alongside Matomo or GA4
 
-Metric identifiers are namespaced per provider (`matomo.pageviews`, `accesslog.pageviews`), so two providers can be configured on one site without their rows colliding. What that does not avoid is two "Page views" tiles with different numbers. The pairing [`metrics`](../configuration.md#metrics) exists for is Matomo for audience numbers plus the access log for bot traffic, which Matomo cannot see at all since bots do not run its JavaScript:
+Rows are stored with their provider (`matomo.pageviews`, `accesslog.pageviews`, and the access log's `bot.*` metrics), so two providers can be configured on one site without their rows colliding. What that does not avoid is two "Page views" tiles with different numbers. The pairing [`metrics`](../configuration.md#metrics) exists for is Matomo for audience numbers plus the access log for bot traffic, which Matomo cannot see at all since bots do not run its JavaScript:
 
 ```yaml
 pageMetrics:
@@ -48,7 +48,7 @@ pageMetrics:
         - machine
 ```
 
-Matomo keeps the page views and visits tiles, the access log contributes only its bot buckets. `machine` covers every bucket in [Bot traffic metrics](#bot-traffic-metrics), including ones added in a later release. The access log offers no rate metrics, so the rule that `metrics` does not cover them does not affect it.
+Matomo keeps the page views and visits tiles, the access log contributes only its bot buckets. `machine` covers every bucket in [Bot traffic metrics](#bot-traffic-metrics), including ones added in a later release.
 
 ## Logs shared by several virtual hosts
 

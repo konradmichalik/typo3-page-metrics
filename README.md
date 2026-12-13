@@ -17,8 +17,7 @@ No tracking code, no third-party service, no subscription. The extension reads y
 ![Page metrics tiles below the page title, with the period switch above them](docs/images/page-tiles.png)
 
 > [!WARNING]
-> This extension is still in beta. Configuration, tile behaviour and APIs can
-> change before a stable 1.0 release.
+> This extension is still in beta. Configuration, tile behaviour and APIs can change before a stable 1.0 release.
 
 ## ✨ Features
 
@@ -50,8 +49,6 @@ composer require konradmichalik/typo3-page-metrics
 [![TER downloads](https://typo3-badges.dev/badge/typo3_page_metrics/downloads/shields.svg)](https://extensions.typo3.org/extension/typo3_page_metrics)
 
 Download the zip file from [TYPO3 extension repository (TER)](https://extensions.typo3.org/extension/typo3_page_metrics).
-
-Then configure a provider for the site, see [Configuration](docs/configuration.md).
 
 ## 🚀 Quick start
 

@@ -22,11 +22,11 @@ Key events cannot ride along in the page report. Splitting a key event by name n
 
 ## GA4 channel scope
 
-The channel split is one additional report per import, covering the whole range at once because `date` is a dimension of it, as of the two reports already sent. It is scoped to `pagePath`, not to `landingPage`: the split hangs under the sessions tile, which counts sessions that included the page, and a landing-page-scoped split would list parts that do not belong to the whole above them. It also keeps the two providers comparable, since Matomo's page segment is likewise about visits that touched the page.
+The channel split is one additional report per import, covering the whole range at once like the two reports already sent. It is scoped to `pagePath`, not to `landingPage`: the split hangs under the sessions tile, which counts sessions that included the page, and a landing-page-scoped split would list parts that do not belong to the whole above them. It also keeps the two providers comparable, since Matomo's page segment is likewise about visits that touched the page.
 
 ## How the access log is read
 
-The import emits each day as soon as the reader has moved a full day past it, rather than aggregating the whole window first, so it holds about two days of data regardless of `retentionDays` (default 400). The one day of slack absorbs a log whose lines straddle midnight, or a rotated file ending shortly into the next day.
+The import emits each day as soon as the reader has moved a full day past it, rather than aggregating the whole window first, so it holds about two days of data regardless of [`retentionDays`](../configuration.md#retentiondays). The one day of slack absorbs a log whose lines straddle midnight, or a rotated file ending shortly into the next day.
 
 Files are read in order of their first entry, not by modification time or file name: backups and `rsync` without `-t` rewrite mtimes to the same instant, and rotation naming schemes (`access.log.1` and `access.log-20261001.gz`) do not sort consistently. If a log set revisits a day already written, the import stops with an error naming the day, deliberately: page views and the visit set for that day would otherwise be double-counted or overwritten.
 
@@ -40,7 +40,7 @@ Every matching file is still read in full; nothing tracks rotation progress acro
 
 An old archive therefore costs mostly in gzip, not in line scanning.
 
-Bot agent detail follows the same per-day boundary: rows are written and dropped as each day finishes. At 400 days, 500 URLs and 10 distinct crawlers this keeps peak memory at 13 MB, against 1945 MB for holding the full run. A run that dies partway keeps agent detail for finished days only. Metric rows are written after the full range is read, so a provider that fails mid-read commits no metric rows at all, even if some agent detail was already flushed. The next successful run fills the metrics; agent rows are a diagnostic drill-down, not something summed elsewhere.
+Bot agent detail follows the same per-day boundary: rows are written and dropped as each day finishes. At 400 days, 500 URLs and 10 distinct crawlers this keeps peak memory at 13 MB, against 1945 MB for holding the full run. A run that dies partway keeps agent detail for finished days only. Metric rows are committed per finished day as well, so a run that dies partway keeps metric rows and agent detail for the finished days and loses only the day in progress. A provider that does not emit its days in order commits its metric rows only after the full range is read, so it can leave agent detail without metric rows; the next successful run fills them, and agent rows are a diagnostic drill-down, not something summed elsewhere.
 
 ## What the access log can and cannot measure
 

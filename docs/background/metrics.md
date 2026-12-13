@@ -96,6 +96,6 @@ The busiest page is not necessarily the one that earns anything. The goal column
 
 The ranking stays on traffic. Ranking by conversions answers a different question than "most viewed" asks, and a widget whose title says one thing while its order says another is worse than two widgets.
 
-A page that converted nothing shows a zero, not an empty cell. The import writes no row for a page with no conversions (see [Goals](../configuration/matomo.md#goals)), so a missing row is how "it did not happen" is stored, the same zero the page's goal tile shows. An empty cell would claim that nobody measured.
+A page that converted nothing shows a zero, not an empty cell. The import writes no row for a page with no [goal](../configuration.md#goals) conversions, so a missing row is how "it did not happen" is stored, the same zero the page's goal tile shows. An empty cell would claim that nobody measured.
 
 The column carries no percentage against the previous period: it states one period's conversions beside one period's traffic, so it never has to withhold a comparison for a period the import did not cover, the way the traffic column does.

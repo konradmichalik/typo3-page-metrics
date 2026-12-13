@@ -82,13 +82,13 @@ services:
 
 </details>
 
-Tag the service `page_metrics.metric_provider`; the next [`page-metrics:import`](../reference.md#page-metricsimport) then stores `plausible.pageviews` for every site whose `supports()` returns true.
+Tag the service `page_metrics.metric_provider`; the next [`page-metrics:import`](../reference.md#page-metricsimport) then stores `plausible.pageviews` for every enabled site whose `supports()` returns true.
 
 - The identifier is at most 32 characters, a metric identifier at most 64. Namespace metric identifiers by the provider id (`plausible.pageviews`): they are stored verbatim, so renaming one is a data migration.
 - A `UrlMetric` URL must be absolute with an `http` or `https` scheme. The import skips every other fact.
 - Values are integers in the metric's own unit. `MetricUnit::Currency` counts minor units: a revenue of 12.50 is `1250`.
 - A fact without a dimension is the headline total. The same fact sent again with a `dimension` names a part of it. Derived and diagnostic rows are computed from the headline only.
-- `fetch()` gets the range from the day after the last imported one. A first import and `--force` ask for the whole retention window, `pageMetrics.retentionDays` (default 400).
+- `fetch()` gets the range from the day after the last imported one. A first import and `--force` ask for the whole retention window, [`pageMetrics.retentionDays`](../configuration.md#retentiondays).
 - `MetricProviderInterface` is `@api`. The optional capabilities below are separate interfaces, so a provider that implements none of them behaves exactly as before.
 - How a metric reads as a tile (source name, polarity, group, significance) is described in [Tiles](tiles.md).
 

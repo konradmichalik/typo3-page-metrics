@@ -18,7 +18,7 @@ The tiles appear below the page title, fetched via AJAX after the page module it
 
 ### Goal tiles
 
-A configured Matomo goal or GA4 key event gets its own tile behind the traffic tiles, labelled as the operator named it, with a revenue tile alongside if the goal carries one. A goal's polarity is configurable, since not every goal should read as "more is better", see [Polarity](../extending/tiles.md#polarity). Configuration is per provider: [Matomo goals](../configuration/matomo.md#goals), [GA4 key events](../configuration/ga4.md#key-events).
+A configured Matomo goal or GA4 key event gets its own tile behind the traffic tiles, labelled as the operator named it, with a revenue tile alongside if the goal carries one. A goal's polarity is configurable, since not every goal should read as "more is better", see [`goals`](../configuration.md#goals). Configuration is per provider: [Matomo goals](../configuration/matomo.md#goals), [GA4 key events](../configuration/ga4.md#key-events).
 
 ### Bot traffic
 
@@ -41,7 +41,7 @@ Every tile and its sparkline now cover that period. The choice is carried in the
 
 ## Include subpages
 
-1. Open the options menu (`⋮`). It is only offered when the page has subpages.
+1. Open the options menu (`⋮`). The **Include subpages** entry is only offered when the page has subpages.
 1. Select **Include subpages**.
 
 The tiles now aggregate the whole subtree instead of the current page, useful for a section landing page whose traffic sits on its children.
@@ -74,7 +74,7 @@ The date is the last day the import treats as complete, usually yesterday, since
 
 ### Days without data
 
-A sparkline draws a day the extension has no number for as a gap, and a day with no traffic as a zero. That window starts where the provider's own data starts, not where `retentionDays` (default 400) asked back to. Data older than `retentionDays` is deleted by the next successful import, and the window moves up with it.
+A sparkline draws a day the extension has no number for as a gap, and a day with no traffic as a zero. That window starts where the provider's own data starts, not where [`retentionDays`](../configuration.md#retentiondays) asked back to, and moves up as older data is deleted by the next import without failures.
 
 ## Explain a change with markers
 

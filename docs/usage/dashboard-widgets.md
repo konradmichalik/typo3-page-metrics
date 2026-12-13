@@ -30,7 +30,7 @@ The compact chart and trend widgets appear more than once with different setting
 1. Pick a widget from the [catalog](#widget-catalog).
 1. On TYPO3 14, open the widget's settings to set the options in the *Configurable* column.
 
-Each widget lists every site that has a configured metric provider and whose root page the backend user may show (see [Security](../configuration/access.md#dashboard-widgets)), and skips other sites entirely.
+Each widget lists every site that has a configured metric provider and whose root page the backend user may show (see [Access](../configuration/access.md#dashboard-widgets)), and skips other sites entirely.
 
 ### Widget catalog
 
@@ -91,7 +91,7 @@ The chart draws the period day by day with annotation markers, scaled to its own
 
 ### Collapsed markers
 
-Dashboard widgets collapse [automatic](page-tiles.md#automatic-markers) markers of one day and one kind into a single marker that counts the pages and names the first three, `14 pages updated (About, Home, Imprint and 11 more)`. It draws one tick, takes one row in the annotations widget, and its tooltip reads the same sentence.
+Dashboard widgets collapse markers that cover one page on one day without subpages, most of them [automatic](page-tiles.md#automatic-markers), into a single marker per day and kind that counts the pages and names the first three, `14 pages updated (About, Home, Imprint and 11 more)`. It draws one tick, takes one row in the annotations widget, and its tooltip reads the same sentence.
 
 | Marker | Collapsed |
 | --- | --- |
@@ -111,7 +111,7 @@ Each row now stands for a whole section, so you see which top-level section perf
 
 ## Compare traffic with conversions
 
-1. In **Most viewed pages**, pick a **Goal column**. It lists the goals declared under `pageMetrics.goals`, by the label the site gave them; see [Goals](../configuration/matomo.md#goals).
+1. In **Most viewed pages**, pick a **Goal column**. It lists the goals declared under `pageMetrics.goals`, by the label the site gave them; see [Goals](../configuration.md#goals).
 
 A second column shows that goal's conversions for the same pages and period. The ranking stays on traffic, a page that converted nothing shows `0`, and the column carries no percentage against the previous period. A site that declared no goals is offered no setting and keeps the widget unchanged; a goal declared by another site is ignored, so the column header is always the label of the site it stands above. Why: [The goal column in Most viewed pages](../background/metrics.md#the-goal-column-in-most-viewed-pages).
 
