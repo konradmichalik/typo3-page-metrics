@@ -54,8 +54,6 @@ One entry per provider, keyed by its identifier: `matomo`, `ga4`, `accesslog`, o
 
 ## `metrics`
 
-Set per provider, as `providers.<provider>.metrics`.
-
 ```yaml
 providers:
   accesslog:
@@ -64,7 +62,7 @@ providers:
       - machine
 ```
 
-Without it, a provider contributes everything it offers. The key exists for two providers configured at once that answer the same question, which would otherwise put two tiles of the same name and different numbers side by side; [Running it alongside Matomo or GA4](configuration/accesslog.md#running-it-alongside-matomo-or-ga4) is the worked example.
+Set per provider, as `providers.<provider>.metrics`. Without it, a provider contributes everything it offers. The key exists for two providers configured at once that answer the same question, which would otherwise put two tiles of the same name and different numbers side by side; [Running it alongside Matomo or GA4](configuration/accesslog.md#running-it-alongside-matomo-or-ga4) is the worked example.
 
 - An entry is a metric identifier (`accesslog.visits`) or a group name (`audience`, `machine`). Prefer the group name: `machine` covers every bot bucket a provider offers, including ones added in a later release, where a hand-written list would not.
 - It filters what is displayed, not what is imported. Every metric keeps being written, so widening the list later shows full history immediately, with no re-import.
