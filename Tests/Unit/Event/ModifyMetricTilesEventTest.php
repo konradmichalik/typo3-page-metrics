@@ -23,7 +23,7 @@ use TYPO3\CMS\Core\Site\Entity\Site;
 /**
  * ModifyMetricTilesEventTest.
  *
- * Covers the `@api` mutators listeners use, see docs/extending.md.
+ * Covers the `@api` mutators listeners use, see docs/extending/tiles.md.
  *
  * @author Konrad Michalik <hej@konradmichalik.dev>
  */

@@ -90,4 +90,4 @@ ddev all typo3 database:updateschema
 
 ## Submit a pull request
 
-After completing your work, **open a pull request** and provide a description of your changes. Ideally, your PR should reference an issue that explains the problem you are addressing.
+After completing your work, **open a pull request** and provide a description of your changes. Update the matching page in [docs/](docs/README.md) when a change affects what users see or configure. Ideally, your PR should reference an issue that explains the problem you are addressing.
