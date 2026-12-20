@@ -38,6 +38,19 @@ ddev cgl sca:php
 `Tests/CGL/phpstan-baseline.neon` stays empty: it is for existing code when
 adopting a new preset version, never for new code.
 
+## Check translations
+
+`ddev composer lint:translations` validates the XLIFF files and looks for
+missing references (`move-elevator/typo3-translation-validator`). Orphaned keys
+are only reported. The validator is not in `composer.json`, CI installs it
+through the reusable translations workflow. Locally add it first and restore
+`composer.json` and `composer.lock` afterwards:
+
+```bash
+ddev composer config allow-plugins.move-elevator/composer-translation-validator true
+ddev composer require --dev move-elevator/typo3-translation-validator
+```
+
 ## Run tests
 
 ```bash
