@@ -24,6 +24,14 @@ parameters:
 	type_coverage:
 		constant: 0 # TODO: Remove when PHP 8.3 is minimum requirement
 
+	# Reported by ergebnis/phpstan-rules 2.20.0 in existing code (143 ternaries, 20 by-reference imports).
+	# Re-enable once the code base has been migrated.
+	ergebnis:
+		noTernary:
+			enabled: false
+		noAssignByReference:
+			enabled: false
+
 	# Project-specific rule exceptions go below this line, each with a comment explaining why.
 	ignoreErrors:
 		-
