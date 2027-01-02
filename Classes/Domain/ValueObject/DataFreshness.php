@@ -37,7 +37,7 @@ final readonly class DataFreshness
      * first point at which "no run has happened" is the better explanation
      * than "the run has not happened yet".
      */
-    private const STALE_AFTER_DAYS = 2;
+    private const int STALE_AFTER_DAYS = 2;
 
     public bool $isStale;
 

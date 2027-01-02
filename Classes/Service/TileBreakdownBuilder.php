@@ -55,7 +55,7 @@ use function substr;
  */
 final readonly class TileBreakdownBuilder
 {
-    private const LL = 'LLL:EXT:typo3_page_metrics/Resources/Private/Language/locallang_mod.xlf:';
+    private const string LL = 'LLL:EXT:typo3_page_metrics/Resources/Private/Language/locallang_mod.xlf:';
 
     /**
      * How many agents a bucket lists by name before the rest become one
@@ -63,7 +63,7 @@ final readonly class TileBreakdownBuilder
      * popover is read at a glance rather than scrolled: the strongest few
      * answer "who is coming", the long tail only lengthens the list.
      */
-    private const AGENT_LIMIT = 5;
+    private const int AGENT_LIMIT = 5;
 
     public function __construct(
         private MetricValueFormatter $valueFormatter,

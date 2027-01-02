@@ -45,9 +45,9 @@ use function sprintf;
  */
 final class AnalyzeCommand extends Command
 {
-    private const LINE_COUNTED = 'counted';
-    private const LINE_FILTERED = 'filtered';
-    private const LINE_UNPARSEABLE = 'unparseable';
+    private const string LINE_COUNTED = 'counted';
+    private const string LINE_FILTERED = 'filtered';
+    private const string LINE_UNPARSEABLE = 'unparseable';
 
     public function __construct(
         private readonly SourceLocator $sourceLocator,

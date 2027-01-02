@@ -43,7 +43,7 @@ use function array_map;
  */
 final readonly class ManualAnnotationRepository
 {
-    private const TABLE = 'tx_typo3pagemetrics_manual_annotation';
+    private const string TABLE = 'tx_typo3pagemetrics_manual_annotation';
 
     public function __construct(
         private ConnectionPool $connectionPool,

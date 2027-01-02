@@ -56,7 +56,7 @@ final readonly class DayDetailBuilder
      * package, so it stays a constant until somebody has a second defensible
      * number rather than becoming one more thing to configure.
      */
-    private const COMPARISON_WINDOW_DAYS = 14;
+    private const int COMPARISON_WINDOW_DAYS = 14;
 
     /**
      * @param iterable<MetricProviderInterface> $providers

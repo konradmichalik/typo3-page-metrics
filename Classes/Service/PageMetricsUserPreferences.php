@@ -36,8 +36,8 @@ use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
  */
 final readonly class PageMetricsUserPreferences
 {
-    private const UC_KEY = 'tx_typo3pagemetrics';
-    private const COLLAPSED = 'collapsed';
+    private const string UC_KEY = 'tx_typo3pagemetrics';
+    private const string COLLAPSED = 'collapsed';
 
     public function isCollapsed(): bool
     {

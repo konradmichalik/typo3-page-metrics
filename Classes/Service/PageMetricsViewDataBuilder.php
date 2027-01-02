@@ -64,14 +64,14 @@ final readonly class PageMetricsViewDataBuilder
      *
      * @var array<string, string>
      */
-    public const AGENT_DETAIL_METRICS = [
+    public const array AGENT_DETAIL_METRICS = [
         'bot.ai_chatbot' => 'ai_chatbot',
         'bot.ai_crawler' => 'ai_crawler',
     ];
     /** @var list<int> */
-    private const PERIOD_OPTIONS = [7, 30, 90];
+    private const array PERIOD_OPTIONS = [7, 30, 90];
 
-    private const LL = 'LLL:EXT:typo3_page_metrics/Resources/Private/Language/locallang_mod.xlf:';
+    private const string LL = 'LLL:EXT:typo3_page_metrics/Resources/Private/Language/locallang_mod.xlf:';
 
     /**
      * The dimension the import writes beside a headline figure for the part
@@ -85,7 +85,7 @@ final readonly class PageMetricsViewDataBuilder
      * the footing of the audience metrics on purpose, and which crawler hit
      * which record is not a question an editor acts on.
      */
-    private const RECORD_DIMENSION = 'via_route_enhancer';
+    private const string RECORD_DIMENSION = 'via_route_enhancer';
 
     /**
      * Page types with no frontend content of their own - a folder, an
@@ -94,7 +94,7 @@ final readonly class PageMetricsViewDataBuilder
      *
      * @var list<int>
      */
-    private const EXCLUDED_DOKTYPES = [
+    private const array EXCLUDED_DOKTYPES = [
         PageRepository::DOKTYPE_LINK,
         PageRepository::DOKTYPE_SHORTCUT,
         PageRepository::DOKTYPE_SPACER,

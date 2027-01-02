@@ -38,7 +38,7 @@ use function sprintf;
  */
 final readonly class Typo3AnnotationProvider implements AnnotationProviderInterface
 {
-    private const IDENTIFIER = 'typo3';
+    private const string IDENTIFIER = 'typo3';
 
     /**
      * How far back markers are derived, regardless of how long the site keeps
@@ -47,7 +47,7 @@ final readonly class Typo3AnnotationProvider implements AnnotationProviderInterf
      * so re-deriving the default 400 days of history every night would be
      * work nobody ever sees.
      */
-    private const LOOKBACK_DAYS = 90;
+    private const int LOOKBACK_DAYS = 90;
 
     public function __construct(
         private SiteConfigurationReader $siteConfigurationReader,

@@ -59,7 +59,7 @@ enum TrafficChannel: string
      * The namespace these are stored under in tx_typo3pagemetrics_daily's
      * `dimension` column, which otherwise only ever carries `via_redirect`.
      */
-    public const DIMENSION_PREFIX = 'channel:';
+    public const string DIMENSION_PREFIX = 'channel:';
 
     public function dimension(): string
     {

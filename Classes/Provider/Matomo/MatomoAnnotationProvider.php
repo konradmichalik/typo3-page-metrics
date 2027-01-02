@@ -35,7 +35,7 @@ use function sprintf;
  */
 final readonly class MatomoAnnotationProvider implements AnnotationProviderInterface
 {
-    private const IDENTIFIER = 'matomo';
+    private const string IDENTIFIER = 'matomo';
 
     public function __construct(
         private MatomoConfigurationResolver $configurationResolver,

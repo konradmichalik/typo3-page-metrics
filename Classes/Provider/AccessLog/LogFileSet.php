@@ -41,7 +41,7 @@ final readonly class LogFileSet
      * How many opening lines of a file may fail to parse before it is
      * treated as undatable for ordering purposes.
      */
-    private const ORDERING_PROBE_LINES = 10;
+    private const int ORDERING_PROBE_LINES = 10;
 
     public function __construct(
         private LogFileReader $logFileReader,

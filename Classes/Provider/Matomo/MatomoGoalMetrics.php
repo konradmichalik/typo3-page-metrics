@@ -37,17 +37,17 @@ use function sprintf;
  */
 final readonly class MatomoGoalMetrics
 {
-    private const PROVIDER = 'matomo';
+    private const string PROVIDER = 'matomo';
 
     /**
      * Behind the fixed metrics (10 to 40), so a goal tile never displaces
      * the page views an editor opens the module for.
      */
-    private const SORT_ORDER_BASE = 100;
-    private const SORT_ORDER_STEP = 10;
+    private const int SORT_ORDER_BASE = 100;
+    private const int SORT_ORDER_STEP = 10;
 
-    private const CONVERSIONS_COLOR = '#1a7f37';
-    private const REVENUE_COLOR = '#bc4c00';
+    private const string CONVERSIONS_COLOR = '#1a7f37';
+    private const string REVENUE_COLOR = '#bc4c00';
 
     public function __construct(
         private SiteConfigurationReader $siteConfigurationReader,

@@ -37,7 +37,7 @@ use function reset;
  */
 final readonly class TrendWidget implements WidgetRendererInterface, AdditionalCssInterface
 {
-    private const LIMIT = 5;
+    private const int LIMIT = 5;
 
     public function __construct(
         private WidgetConfigurationInterface $configuration,

@@ -28,7 +28,7 @@ use function str_starts_with;
  */
 class UnresolvedUrlRepository
 {
-    private const TABLE = 'tx_typo3pagemetrics_unresolved';
+    private const string TABLE = 'tx_typo3pagemetrics_unresolved';
 
     public function __construct(
         private readonly ConnectionPool $connectionPool,

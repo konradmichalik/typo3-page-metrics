@@ -54,7 +54,7 @@ use function count;
  */
 final readonly class PageMetricsBreakdownWidget implements WidgetRendererInterface, JavaScriptInterface, AdditionalCssInterface
 {
-    private const DEFAULT_PERIOD_DAYS = 7;
+    private const int DEFAULT_PERIOD_DAYS = 7;
 
     public function __construct(
         private WidgetConfigurationInterface $configuration,

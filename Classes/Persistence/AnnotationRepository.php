@@ -40,13 +40,13 @@ use function sprintf;
  */
 class AnnotationRepository
 {
-    private const TABLE = 'tx_typo3pagemetrics_annotation';
+    private const string TABLE = 'tx_typo3pagemetrics_annotation';
 
     /**
      * How many pages a collapsed marker names before it resorts to counting
      * the rest.
      */
-    private const COLLAPSE_NAMED_PAGES = 3;
+    private const int COLLAPSE_NAMED_PAGES = 3;
 
     /**
      * The page titles are only ever read for the collapsed markers' own

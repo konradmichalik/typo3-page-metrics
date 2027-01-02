@@ -34,8 +34,8 @@ use function sprintf;
  */
 class MatomoApiClient
 {
-    private const CONNECT_TIMEOUT_SECONDS = 3;
-    private const TIMEOUT_SECONDS = 15;
+    private const int CONNECT_TIMEOUT_SECONDS = 3;
+    private const int TIMEOUT_SECONDS = 15;
 
     public function __construct(
         private readonly RequestFactory $requestFactory,

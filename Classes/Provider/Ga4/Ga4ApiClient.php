@@ -35,9 +35,9 @@ use function sprintf;
  */
 class Ga4ApiClient
 {
-    private const API_BASE_URL = 'https://analyticsdata.googleapis.com/v1beta';
-    private const CONNECT_TIMEOUT_SECONDS = 3;
-    private const TIMEOUT_SECONDS = 15;
+    private const string API_BASE_URL = 'https://analyticsdata.googleapis.com/v1beta';
+    private const int CONNECT_TIMEOUT_SECONDS = 3;
+    private const int TIMEOUT_SECONDS = 15;
 
     public function __construct(
         private readonly RequestFactory $requestFactory,

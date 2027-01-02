@@ -44,7 +44,7 @@ use function sprintf;
  */
 final readonly class PageHeaderMetricsRenderer
 {
-    private const LL = 'LLL:EXT:typo3_page_metrics/Resources/Private/Language/locallang_mod.xlf:';
+    private const string LL = 'LLL:EXT:typo3_page_metrics/Resources/Private/Language/locallang_mod.xlf:';
 
     /**
      * Inline rather than through the icon API: this markup is built as a
@@ -54,9 +54,9 @@ final readonly class PageHeaderMetricsRenderer
      * synchronous path. Tabler Icons (MIT), see
      * Resources/Public/Icons/TABLER_LICENSE.txt.
      */
-    private const ICON_CHEVRON_UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6 -6l6 6" /></svg>';
+    private const string ICON_CHEVRON_UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6 -6l6 6" /></svg>';
 
-    private const ICON_METRICS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c1.34 0 2.62 .28 3.84 .83" /><path d="M18 16.5l1.5 1.5" /><path d="M15.5 14.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 0 0 -5 0" /></svg>';
+    private const string ICON_METRICS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c1.34 0 2.62 .28 3.84 .83" /><path d="M18 16.5l1.5 1.5" /><path d="M15.5 14.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 0 0 -5 0" /></svg>';
 
     public function __construct(
         private UriBuilder $uriBuilder,

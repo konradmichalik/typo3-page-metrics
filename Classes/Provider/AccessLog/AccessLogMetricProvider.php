@@ -99,7 +99,7 @@ use function strtolower;
  */
 final readonly class AccessLogMetricProvider implements DayOrderedMetricProviderInterface
 {
-    private const IDENTIFIER = 'accesslog';
+    private const string IDENTIFIER = 'accesslog';
 
     /**
      * Checked against the request path alone (query string stripped first,
@@ -109,7 +109,7 @@ final readonly class AccessLogMetricProvider implements DayOrderedMetricProvider
      * path; see the class docblock for why bot classification does not use
      * this filter.
      */
-    private const STATIC_ASSET_EXTENSIONS = [
+    private const array STATIC_ASSET_EXTENSIONS = [
         'css', 'js', 'mjs', 'map', 'png', 'jpg', 'jpeg', 'gif', 'svg', 'webp',
         'ico', 'woff', 'woff2', 'ttf', 'eot', 'otf', 'mp4', 'webm', 'pdf',
         'zip', 'xml', 'json', 'txt',
@@ -122,7 +122,7 @@ final readonly class AccessLogMetricProvider implements DayOrderedMetricProvider
      * page-view counts they would otherwise dominate, not to attribute them
      * to anyone. Applies only to lines BotTaxonomy left unclassified.
      */
-    private const GENERIC_BOT_SIGNATURES = [
+    private const array GENERIC_BOT_SIGNATURES = [
         'bot', 'crawl', 'spider', 'slurp', 'archiver', 'facebookexternalhit',
         'curl', 'wget', 'python-requests', 'python-urllib', 'go-http-client',
         'okhttp', 'axios', 'libwww-perl', 'scrapy', 'headlesschrome',

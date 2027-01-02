@@ -45,7 +45,7 @@ use function str_starts_with;
  */
 final readonly class Ga4ChannelMetrics
 {
-    private const METRIC = 'ga4.sessions';
+    private const string METRIC = 'ga4.sessions';
 
     /**
      * GA4's sessionDefaultChannelGroup values, folded onto the vocabulary
@@ -65,7 +65,7 @@ final readonly class Ga4ChannelMetrics
      *
      * @var array<string, TrafficChannel>
      */
-    private const CHANNELS = [
+    private const array CHANNELS = [
         'Direct' => TrafficChannel::Direct,
         'Organic Search' => TrafficChannel::Search,
         'Organic Social' => TrafficChannel::Social,

@@ -34,7 +34,7 @@ No tracking code, no third-party service, no subscription. The extension reads y
 ### Requirements
 
 - TYPO3 13.4 or 14.3
-- PHP 8.2 - 8.6
+- PHP 8.3 - 8.6
 - One of the supported providers: [Matomo](docs/configuration/matomo.md), [GA4](docs/configuration/ga4.md) or the [access log](docs/configuration/accesslog.md)
 
 ### Composer

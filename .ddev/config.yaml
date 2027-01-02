@@ -1,10 +1,10 @@
 name: typo3-page-metrics
 type: php
 docroot: .Build
-php_version: "8.2"
+php_version: "8.3"
 webserver_type: apache-fpm
 xdebug_enabled: false
-webimage_extra_packages: [php8.2-pcov]
+webimage_extra_packages: [php8.3-pcov]
 additional_hostnames: []
 additional_fqdns: []
 database:

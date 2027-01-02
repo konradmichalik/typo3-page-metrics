@@ -42,10 +42,10 @@ use function sprintf;
  */
 final class ImportCommand extends Command
 {
-    private const UNRESOLVED_CAP_PER_DAY = 100;
-    private const VIA_REDIRECT_DIMENSION = 'via_redirect';
+    private const int UNRESOLVED_CAP_PER_DAY = 100;
+    private const string VIA_REDIRECT_DIMENSION = 'via_redirect';
 
-    private const VIA_ROUTE_ENHANCER_DIMENSION = 'via_route_enhancer';
+    private const string VIA_ROUTE_ENHANCER_DIMENSION = 'via_route_enhancer';
 
     /**
      * @param iterable<MetricProviderInterface>     $providers

@@ -26,14 +26,14 @@ use TYPO3\CMS\Core\Database\ConnectionPool;
  */
 final readonly class RetentionPruner
 {
-    private const FACT_TABLES = [
+    private const array FACT_TABLES = [
         'tx_typo3pagemetrics_daily',
         'tx_typo3pagemetrics_record_daily',
         'tx_typo3pagemetrics_bot_agent_daily',
         'tx_typo3pagemetrics_unresolved',
     ];
 
-    private const ANNOTATION_TABLE = 'tx_typo3pagemetrics_annotation';
+    private const string ANNOTATION_TABLE = 'tx_typo3pagemetrics_annotation';
 
     public function __construct(
         private ConnectionPool $connectionPool,

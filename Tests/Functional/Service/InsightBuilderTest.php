@@ -36,7 +36,7 @@ use function array_map;
  */
 final class InsightBuilderTest extends FunctionalTestCase
 {
-    private const PERIOD_DAYS = 30;
+    private const int PERIOD_DAYS = 30;
 
     protected array $testExtensionsToLoad = ['konradmichalik/typo3-page-metrics'];
 

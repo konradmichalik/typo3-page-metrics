@@ -45,7 +45,7 @@ final class DailyAggregationBuffer
      * lines straddle midnight, or a rotated file that ends a few entries
      * into the next day.
      */
-    private const CLOSING_LAG_DAYS = 1;
+    private const int CLOSING_LAG_DAYS = 1;
 
     /** @var array<string, array<string, int>> date => url => hit count */
     private array $pageviews = [];

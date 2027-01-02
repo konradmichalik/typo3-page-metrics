@@ -27,7 +27,7 @@ use KonradMichalik\Typo3PageMetrics\Analysis\Parser\LogLine;
  */
 final class PathHeuristicGuard implements SpoofingGuardInterface
 {
-    private const SUSPICIOUS_PATH_PATTERN = '#(^|/)\.(env|git|aws|ssh|svn|htpasswd)|'
+    private const string SUSPICIOUS_PATH_PATTERN = '#(^|/)\.(env|git|aws|ssh|svn|htpasswd)|'
         .'/(id_rsa|id_ed25519|secrets?\.json|credentials|localhost\.key|'
         .'firebase-adminsdk[^/]*\.json|dump\.sql|backup\.sql|db\.sql)|'
         .'\.(key|pem|p12|pfx|sql|bak|old|swp)$|'

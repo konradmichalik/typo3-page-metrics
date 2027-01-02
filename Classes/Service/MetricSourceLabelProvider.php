@@ -37,7 +37,7 @@ use TYPO3\CMS\Core\Localization\LanguageService;
  */
 final readonly class MetricSourceLabelProvider
 {
-    private const LL = 'LLL:EXT:typo3_page_metrics/Resources/Private/Language/locallang_mod.xlf:';
+    private const string LL = 'LLL:EXT:typo3_page_metrics/Resources/Private/Language/locallang_mod.xlf:';
 
     public function for(string $providerIdentifier): string
     {

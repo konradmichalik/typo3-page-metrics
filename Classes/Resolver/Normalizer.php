@@ -28,7 +28,7 @@ use function is_scalar;
 final class Normalizer
 {
     /** @var array<string, int> */
-    private const DEFAULT_PORTS = ['http' => 80, 'https' => 443];
+    private const array DEFAULT_PORTS = ['http' => 80, 'https' => 443];
 
     /**
      * @param list<string> $keepQueryParams

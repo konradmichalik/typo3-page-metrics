@@ -57,7 +57,7 @@ final readonly class MatomoChannelMetrics
      * The visits tile, because that is the number the split adds up to:
      * Matomo types a referrer per visit, not per page view.
      */
-    private const METRIC = 'matomo.visits';
+    private const string METRIC = 'matomo.visits';
 
     /**
      * Matomo's referrerType segment values, mapped onto the vocabulary
@@ -70,7 +70,7 @@ final readonly class MatomoChannelMetrics
      *
      * @var array<string, TrafficChannel>
      */
-    private const CHANNELS = [
+    private const array CHANNELS = [
         'direct' => TrafficChannel::Direct,
         'search' => TrafficChannel::Search,
         'social' => TrafficChannel::Social,
