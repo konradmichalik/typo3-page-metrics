@@ -20,6 +20,8 @@ use KonradMichalik\Typo3PageMetrics\Event\ModifyMetricTilesEvent;
 use PHPUnit\Framework\TestCase;
 use TYPO3\CMS\Core\Site\Entity\Site;
 
+use function array_map;
+
 /**
  * ModifyMetricTilesEventTest.
  *

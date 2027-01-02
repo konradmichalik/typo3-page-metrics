@@ -30,6 +30,7 @@ use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Site\SiteFinder;
 use TYPO3\CMS\Core\Type\Bitmask\Permission;
 
+use function array_map;
 use function count;
 use function in_array;
 use function sprintf;

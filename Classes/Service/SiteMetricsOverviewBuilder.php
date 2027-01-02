@@ -20,6 +20,7 @@ use KonradMichalik\Typo3PageMetrics\Persistence\{AnnotationRepository, DailyMetr
 use KonradMichalik\Typo3PageMetrics\Provider\{MetricDefinitionCollector, MetricProviderInterface, SiteAwareMetricProviderInterface};
 use TYPO3\CMS\Core\Site\Entity\Site;
 
+use function array_map;
 use function in_array;
 use function sprintf;
 use function ucfirst;

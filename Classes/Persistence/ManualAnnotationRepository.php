@@ -20,6 +20,8 @@ use KonradMichalik\Typo3PageMetrics\Domain\ValueObject\{Annotation, DateRange};
 use TYPO3\CMS\Core\Database\{Connection, ConnectionPool};
 use TYPO3\CMS\Core\Database\Query\QueryBuilder;
 
+use function array_map;
+
 /**
  * ManualAnnotationRepository.
  *

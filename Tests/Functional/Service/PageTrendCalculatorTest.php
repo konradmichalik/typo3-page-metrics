@@ -20,6 +20,8 @@ use KonradMichalik\Typo3PageMetrics\Persistence\DailyMetricsRepository;
 use KonradMichalik\Typo3PageMetrics\Service\PageTrendCalculator;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
+use function array_map;
+
 /**
  * PageTrendCalculatorTest.
  *

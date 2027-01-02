@@ -17,6 +17,7 @@ use DateTimeImmutable;
 use KonradMichalik\Typo3PageMetrics\Domain\Enum\UnresolvedReason;
 use TYPO3\CMS\Core\Database\{Connection, ConnectionPool};
 
+use function array_map;
 use function array_slice;
 use function str_starts_with;
 

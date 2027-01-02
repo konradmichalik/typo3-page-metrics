@@ -19,6 +19,8 @@ use KonradMichalik\Typo3PageMetrics\Exception\InvalidSiteConfigurationException;
 use PHPUnit\Framework\TestCase;
 use TYPO3\CMS\Core\Site\Entity\Site;
 
+use function array_map;
+
 /**
  * SiteConfigurationReaderTest.
  *

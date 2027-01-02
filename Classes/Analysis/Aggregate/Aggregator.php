@@ -17,6 +17,8 @@ use DateTimeImmutable;
 use KonradMichalik\Typo3PageMetrics\Analysis\Parser\LogLine;
 use KonradMichalik\Typo3PageMetrics\Analysis\Taxonomy\{Bucket, Classification};
 
+use function array_map;
+
 /**
  * Aggregator.
  *

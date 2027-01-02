@@ -17,6 +17,7 @@ use KonradMichalik\Typo3PageMetrics\Domain\Enum\{MetricPolarity, TrendDirection,
 use KonradMichalik\Typo3PageMetrics\Domain\ValueObject\{DateRange, MetricDefinition, MetricSignificance, MetricTrend, PageTrend, RateMetricDefinition, TopPage};
 use KonradMichalik\Typo3PageMetrics\Persistence\{DailyMetricsRepository, SitePageUidRepository};
 
+use function array_map;
 use function array_slice;
 use function sprintf;
 
