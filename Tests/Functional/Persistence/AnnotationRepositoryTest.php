@@ -19,6 +19,8 @@ use KonradMichalik\Typo3PageMetrics\Domain\ValueObject\{Annotation, DateRange};
 use KonradMichalik\Typo3PageMetrics\Persistence\AnnotationRepository;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
+use function array_map;
+
 /**
  * AnnotationRepositoryTest.
  *

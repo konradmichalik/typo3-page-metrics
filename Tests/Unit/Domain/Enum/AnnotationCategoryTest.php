@@ -17,6 +17,8 @@ use KonradMichalik\Typo3PageMetrics\Domain\Enum\AnnotationCategory;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
+use function array_map;
+
 /**
  * AnnotationCategoryTest.
  *

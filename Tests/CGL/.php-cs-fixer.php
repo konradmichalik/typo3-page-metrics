@@ -38,6 +38,9 @@ return Config::create()
             DocBlockHeader::fromComposer()->__toArray(),
         ),
     )
+    ->withRule(
+        RuleSet::fromArray(['php_unit_strict' => false]),
+    )
     ->withFinder(
         static fn (Finder $finder) => $finder
             ->in($rootPath)

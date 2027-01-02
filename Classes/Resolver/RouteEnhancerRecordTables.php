@@ -22,6 +22,7 @@ use function array_values;
 use function count;
 use function explode;
 use function in_array;
+use function intval;
 use function is_array;
 use function is_scalar;
 use function is_string;

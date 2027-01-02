@@ -19,6 +19,7 @@ use TYPO3\CMS\Core\Database\{Connection, ConnectionPool};
 use function array_map;
 use function array_push;
 use function in_array;
+use function intval;
 
 /**
  * SitePageUidRepository.

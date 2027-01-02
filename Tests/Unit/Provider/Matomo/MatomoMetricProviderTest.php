@@ -21,6 +21,8 @@ use KonradMichalik\Typo3PageMetrics\Provider\Matomo\{MatomoApiClient, MatomoChan
 use PHPUnit\Framework\TestCase;
 use TYPO3\CMS\Core\Site\Entity\Site;
 
+use function array_map;
+
 /**
  * MatomoMetricProviderTest.
  *

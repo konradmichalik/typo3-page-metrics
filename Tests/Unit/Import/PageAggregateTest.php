@@ -17,6 +17,7 @@ use DateTimeImmutable;
 use KonradMichalik\Typo3PageMetrics\Import\PageAggregate;
 use PHPUnit\Framework\TestCase;
 
+use function array_map;
 use function count;
 
 /**

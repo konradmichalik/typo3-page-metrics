@@ -22,6 +22,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use TYPO3\CMS\Core\Imaging\IconRegistry;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
+use function array_map;
 use function sprintf;
 
 /**

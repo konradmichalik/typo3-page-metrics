@@ -16,6 +16,8 @@ namespace KonradMichalik\Typo3PageMetrics\Tests\Unit\Domain\Enum;
 use KonradMichalik\Typo3PageMetrics\Domain\Enum\MetricGroup;
 use PHPUnit\Framework\TestCase;
 
+use function array_map;
+
 /**
  * MetricGroupTest.
  *

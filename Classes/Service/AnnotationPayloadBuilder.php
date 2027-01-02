@@ -15,6 +15,8 @@ namespace KonradMichalik\Typo3PageMetrics\Service;
 
 use KonradMichalik\Typo3PageMetrics\Domain\ValueObject\Annotation;
 
+use function array_map;
+
 /**
  * AnnotationPayloadBuilder.
  *

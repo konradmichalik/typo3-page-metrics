@@ -21,6 +21,7 @@ use KonradMichalik\Typo3PageMetrics\Provider\Ga4\{Ga4ApiClient, Ga4ChannelMetric
 use PHPUnit\Framework\TestCase;
 use TYPO3\CMS\Core\Site\Entity\Site;
 
+use function array_map;
 use function sprintf;
 
 /**
