@@ -40,8 +40,7 @@ use function preg_match;
  */
 final readonly class RecordArgumentExtractor
 {
-    /** @var string */
-    private const UID_PATTERN = '/^[1-9][0-9]*$/';
+    private const string UID_PATTERN = '/^[1-9][0-9]*$/';
 
     public function __construct(
         private RouteEnhancerRecordTables $recordTables,

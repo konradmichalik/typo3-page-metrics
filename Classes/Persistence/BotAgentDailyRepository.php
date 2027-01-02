@@ -40,7 +40,7 @@ use function substr;
  */
 class BotAgentDailyRepository
 {
-    private const TABLE = 'tx_typo3pagemetrics_bot_agent_daily';
+    private const string TABLE = 'tx_typo3pagemetrics_bot_agent_daily';
 
     public function __construct(
         private readonly ConnectionPool $connectionPool,

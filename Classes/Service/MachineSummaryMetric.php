@@ -44,15 +44,15 @@ final readonly class MachineSummaryMetric
      * Shared with PageMetricsViewDataBuilder's tile, so the chart's total and
      * the tile's summary read as one thing. Nothing is ever stored under it.
      */
-    public const IDENTIFIER = 'machine.summary';
-    public const ICON = 'tabler-robot';
+    public const string IDENTIFIER = 'machine.summary';
+    public const string ICON = 'tabler-robot';
 
     /**
      * Grey on purpose: an accent of an audience tile's weight would put
      * machine traffic back on the footing this summary takes it off.
      */
-    public const COLOR = '#868e96';
-    private const LL = 'LLL:EXT:typo3_page_metrics/Resources/Private/Language/locallang_mod.xlf:';
+    public const string COLOR = '#868e96';
+    private const string LL = 'LLL:EXT:typo3_page_metrics/Resources/Private/Language/locallang_mod.xlf:';
 
     public function __construct(
         private MetricDefinitionCollector $metricDefinitionCollector,

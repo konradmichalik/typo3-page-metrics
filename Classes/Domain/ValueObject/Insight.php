@@ -39,10 +39,10 @@ use function in_array;
  */
 final readonly class Insight
 {
-    public const SENTENCE_SITE_UP = 'siteUp';
-    public const SENTENCE_SITE_DOWN = 'siteDown';
-    public const SENTENCE_PAGE_RISE = 'pageRise';
-    public const SENTENCE_PAGE_FALL = 'pageFall';
+    public const string SENTENCE_SITE_UP = 'siteUp';
+    public const string SENTENCE_SITE_DOWN = 'siteDown';
+    public const string SENTENCE_PAGE_RISE = 'pageRise';
+    public const string SENTENCE_PAGE_FALL = 'pageFall';
 
     /**
      * @param string           $siteIdentifier    the site this card speaks for, drawn beside the sentence only when the widget covers more than one

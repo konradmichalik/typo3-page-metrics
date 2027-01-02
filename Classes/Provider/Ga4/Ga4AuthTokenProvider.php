@@ -41,11 +41,11 @@ use function time;
  */
 class Ga4AuthTokenProvider
 {
-    private const TOKEN_ENDPOINT = 'https://oauth2.googleapis.com/token';
-    private const SCOPE = 'https://www.googleapis.com/auth/analytics.readonly';
-    private const EXPIRY_SAFETY_MARGIN_SECONDS = 60;
-    private const CONNECT_TIMEOUT_SECONDS = 3;
-    private const TIMEOUT_SECONDS = 15;
+    private const string TOKEN_ENDPOINT = 'https://oauth2.googleapis.com/token';
+    private const string SCOPE = 'https://www.googleapis.com/auth/analytics.readonly';
+    private const int EXPIRY_SAFETY_MARGIN_SECONDS = 60;
+    private const int CONNECT_TIMEOUT_SECONDS = 3;
+    private const int TIMEOUT_SECONDS = 15;
 
     /** @var array<string, array{token: string, expiresAt: int}> */
     private array $cache = [];

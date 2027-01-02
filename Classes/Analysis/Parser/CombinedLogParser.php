@@ -30,16 +30,16 @@ use function substr;
  */
 final class CombinedLogParser implements LogParserInterface
 {
-    private const LINE_PATTERN = '/^(\S+) \S+ \S+ \[([^\]]+)\] "((?:[^"\\\\]|\\\\.)*)" (\d{3}) (\S+)'
+    private const string LINE_PATTERN = '/^(\S+) \S+ \S+ \[([^\]]+)\] "((?:[^"\\\\]|\\\\.)*)" (\d{3}) (\S+)'
         .'(?: "((?:[^"\\\\]|\\\\.)*)" "((?:[^"\\\\]|\\\\.)*)")?(?: (\S+))?/';
 
-    private const REQUEST_LINE_PATTERN = '/^(\S+)\s+(\S+)\s+(\S+)$/';
+    private const string REQUEST_LINE_PATTERN = '/^(\S+)\s+(\S+)\s+(\S+)$/';
 
     /**
      * The month names Combined Log Format writes, which are always these
      * English abbreviations regardless of the server's locale.
      */
-    private const MONTHS = [
+    private const array MONTHS = [
         'Jan' => '01', 'Feb' => '02', 'Mar' => '03', 'Apr' => '04',
         'May' => '05', 'Jun' => '06', 'Jul' => '07', 'Aug' => '08',
         'Sep' => '09', 'Oct' => '10', 'Nov' => '11', 'Dec' => '12',

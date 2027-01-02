@@ -42,7 +42,7 @@ final readonly class GoalConfigurationParser
      * The only provider whose API reports a goal's revenue alongside its
      * conversions in the response this extension already asks for.
      */
-    private const PROVIDER_WITH_REVENUE = 'matomo';
+    private const string PROVIDER_WITH_REVENUE = 'matomo';
 
     /**
      * A goal id is copied verbatim into the stored metric identifier
@@ -50,7 +50,7 @@ final readonly class GoalConfigurationParser
      * identifier ambiguous or unsearchable is rejected here rather than
      * written into the fact table.
      */
-    private const ID_PATTERN = '/^[A-Za-z0-9_.-]+$/';
+    private const string ID_PATTERN = '/^[A-Za-z0-9_.-]+$/';
 
     /**
      * @param list<mixed> $goals

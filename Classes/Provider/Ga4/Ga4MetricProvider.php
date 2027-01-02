@@ -51,7 +51,7 @@ use function str_starts_with;
  */
 final readonly class Ga4MetricProvider implements SiteAwareMetricProviderInterface
 {
-    private const IDENTIFIER = 'ga4';
+    private const string IDENTIFIER = 'ga4';
 
     /**
      * Below this many views a movement is arithmetic, not news: a page going
@@ -61,7 +61,7 @@ final readonly class Ga4MetricProvider implements SiteAwareMetricProviderInterfa
      * because a TYPO3 site is usually smaller than the Matomo Cloud volumes
      * that figure was calibrated on.
      */
-    private const MOVEMENT_FLOOR_VIEWS = 10;
+    private const int MOVEMENT_FLOOR_VIEWS = 10;
 
     /**
      * Rows per runReport response. GA4's own default, and well under the
@@ -71,7 +71,7 @@ final readonly class Ga4MetricProvider implements SiteAwareMetricProviderInterfa
      * report of a large site runs to a multiple of that page count, and a
      * request is cheap next to an import that dies before it commits a day.
      */
-    private const REPORT_PAGE_SIZE = 10000;
+    private const int REPORT_PAGE_SIZE = 10000;
 
     public function __construct(
         private Ga4ConfigurationResolver $configurationResolver,

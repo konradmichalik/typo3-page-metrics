@@ -33,7 +33,7 @@ use SplFileInfo;
  */
 final class SourceLocator
 {
-    private const LOG_FILENAME_PATTERN = '/(^|[._-])(access|error|varnish)([._-]|$)|\.log($|\.)/i';
+    private const string LOG_FILENAME_PATTERN = '/(^|[._-])(access|error|varnish)([._-]|$)|\.log($|\.)/i';
 
     /**
      * @param list<string> $paths

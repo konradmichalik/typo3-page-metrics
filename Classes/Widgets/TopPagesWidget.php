@@ -43,7 +43,7 @@ use TYPO3\CMS\Dashboard\Widgets\{AdditionalCssInterface, WidgetConfigurationInte
  */
 final readonly class TopPagesWidget implements WidgetRendererInterface, AdditionalCssInterface
 {
-    private const PERIOD_DAYS = 30;
+    private const int PERIOD_DAYS = 30;
 
     public function __construct(
         private WidgetConfigurationInterface $configuration,

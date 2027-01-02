@@ -35,12 +35,12 @@ use function intval;
  */
 final readonly class SitePageUidRepository
 {
-    private const TABLE = 'pages';
+    private const string TABLE = 'pages';
 
     /**
      * A page tree deeper than this is a broken pid chain, not a site.
      */
-    private const MAX_ROOTLINE_DEPTH = 50;
+    private const int MAX_ROOTLINE_DEPTH = 50;
 
     public function __construct(
         private ConnectionPool $connectionPool,

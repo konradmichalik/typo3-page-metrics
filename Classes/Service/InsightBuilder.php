@@ -70,14 +70,14 @@ use function usort;
  */
 final readonly class InsightBuilder
 {
-    private const MAX_CARDS = 4;
+    private const int MAX_CARDS = 4;
 
     /**
      * The default language, as every dashboard widget uses: a widget has no
      * language picker, and a site's default language is what its totals are
      * read as everywhere else on the dashboard.
      */
-    private const LANGUAGE_ID = 0;
+    private const int LANGUAGE_ID = 0;
 
     /**
      * @param iterable<MetricProviderInterface> $providers

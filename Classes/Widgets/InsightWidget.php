@@ -53,7 +53,7 @@ final class InsightWidget implements WidgetInterface, RequestAwareWidgetInterfac
      * claiming different months under the same heading is exactly the
      * confusion a sentence is supposed to end.
      */
-    private const PERIOD_DAYS = 30;
+    private const int PERIOD_DAYS = 30;
 
     private ServerRequestInterface $request;
 

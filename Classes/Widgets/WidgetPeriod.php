@@ -33,9 +33,9 @@ final class WidgetPeriod
     /**
      * @var list<int>
      */
-    public const OPTIONS = [7, 30, 90];
+    public const array OPTIONS = [7, 30, 90];
 
-    private const LL = 'LLL:EXT:typo3_page_metrics/Resources/Private/Language/locallang_mod.xlf:';
+    private const string LL = 'LLL:EXT:typo3_page_metrics/Resources/Private/Language/locallang_mod.xlf:';
 
     public static function resolve(int $period, int $default): int
     {

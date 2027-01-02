@@ -30,7 +30,7 @@ use function sprintf;
  */
 final class ManualAnnotationRepositoryTest extends FunctionalTestCase
 {
-    private const TABLE = 'tx_typo3pagemetrics_manual_annotation';
+    private const string TABLE = 'tx_typo3pagemetrics_manual_annotation';
 
     protected array $testExtensionsToLoad = ['konradmichalik/typo3-page-metrics'];
 

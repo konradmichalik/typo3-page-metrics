@@ -46,16 +46,16 @@ use function str_starts_with;
  */
 final readonly class Ga4KeyEventMetrics
 {
-    private const PROVIDER = 'ga4';
+    private const string PROVIDER = 'ga4';
 
     /**
      * Behind the fixed metrics (10 to 40), the same reason as
      * MatomoGoalMetrics.
      */
-    private const SORT_ORDER_BASE = 100;
-    private const SORT_ORDER_STEP = 10;
+    private const int SORT_ORDER_BASE = 100;
+    private const int SORT_ORDER_STEP = 10;
 
-    private const COLOR = '#1a7f37';
+    private const string COLOR = '#1a7f37';
 
     public function __construct(
         private SiteConfigurationReader $siteConfigurationReader,

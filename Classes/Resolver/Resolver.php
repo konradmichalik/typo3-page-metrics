@@ -37,8 +37,7 @@ use function trim;
  */
 final class Resolver
 {
-    /** @var int */
-    private const MAX_REDIRECT_HOPS = 5;
+    private const int MAX_REDIRECT_HOPS = 5;
 
     /** @var array<string, ResolvedUrl|UnresolvedUrl> */
     private array $cache = [];

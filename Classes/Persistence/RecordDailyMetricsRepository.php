@@ -35,7 +35,7 @@ use TYPO3\CMS\Core\Database\ConnectionPool;
  */
 class RecordDailyMetricsRepository
 {
-    private const TABLE = 'tx_typo3pagemetrics_record_daily';
+    private const string TABLE = 'tx_typo3pagemetrics_record_daily';
 
     public function __construct(
         private readonly ConnectionPool $connectionPool,

@@ -42,7 +42,7 @@ final readonly class MetricSignificance
      * movement on a small site is worse than one that shows a little noise
      * on a large one. A provider that knows its own volumes should say so.
      */
-    private const DEFAULT_RELATIVE = 0.1;
+    private const float DEFAULT_RELATIVE = 0.1;
 
     /**
      * @param float $relative share of the previous period's value, so 0.1 is "at least a tenth"

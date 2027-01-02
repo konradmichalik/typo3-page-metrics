@@ -7,7 +7,7 @@ includes:
 
 parameters:
 	level: 8
-	phpVersion: 80200
+	phpVersion: 80300
 
 	scanDirectories:
 		- ../../vendor
@@ -20,9 +20,6 @@ parameters:
 	typo3:
 		requestGetAttributeMapping:
 			id: 'string'
-
-	type_coverage:
-		constant: 0 # TODO: Remove when PHP 8.3 is minimum requirement
 
 	# Reported by ergebnis/phpstan-rules 2.20.0 in existing code (143 ternaries, 20 by-reference imports).
 	# Re-enable once the code base has been migrated.

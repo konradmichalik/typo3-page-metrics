@@ -42,8 +42,8 @@ use function ucfirst;
  */
 final readonly class SiteMetricsOverviewBuilder
 {
-    private const TOP_PAGES_LIMIT = 5;
-    private const UNRESOLVED_LIMIT = 5;
+    private const int TOP_PAGES_LIMIT = 5;
+    private const int UNRESOLVED_LIMIT = 5;
 
     /**
      * @param iterable<MetricProviderInterface> $providers

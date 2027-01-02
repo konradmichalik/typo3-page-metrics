@@ -42,7 +42,7 @@ use TYPO3\CMS\Dashboard\Widgets\{AdditionalCssInterface, JavaScriptInterface, Wi
  */
 final readonly class PageMetricsWidget implements WidgetRendererInterface, AdditionalCssInterface, JavaScriptInterface
 {
-    private const DEFAULT_PERIOD_DAYS = 7;
+    private const int DEFAULT_PERIOD_DAYS = 7;
 
     public function __construct(
         private WidgetConfigurationInterface $configuration,

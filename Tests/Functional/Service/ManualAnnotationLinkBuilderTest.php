@@ -28,8 +28,8 @@ use function urldecode;
  */
 final class ManualAnnotationLinkBuilderTest extends FunctionalTestCase
 {
-    private const STORAGE_PAGE = 10;
-    private const LOCKED_STORAGE_PAGE = 11;
+    private const int STORAGE_PAGE = 10;
+    private const int LOCKED_STORAGE_PAGE = 11;
     protected array $testExtensionsToLoad = ['konradmichalik/typo3-page-metrics'];
 
     protected function setUp(): void

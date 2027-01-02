@@ -45,7 +45,7 @@ use function sprintf;
  */
 final readonly class MatomoMetricProvider implements DayOrderedMetricProviderInterface, SiteAwareMetricProviderInterface
 {
-    private const IDENTIFIER = 'matomo';
+    private const string IDENTIFIER = 'matomo';
 
     /**
      * Below this many views a movement is arithmetic, not news: a page going
@@ -55,7 +55,7 @@ final readonly class MatomoMetricProvider implements DayOrderedMetricProviderInt
      * because a TYPO3 site is usually smaller than the Matomo Cloud volumes
      * that figure was calibrated on.
      */
-    private const MOVEMENT_FLOOR_VIEWS = 10;
+    private const int MOVEMENT_FLOOR_VIEWS = 10;
 
     public function __construct(
         private MatomoConfigurationResolver $configurationResolver,

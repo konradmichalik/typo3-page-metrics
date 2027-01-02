@@ -40,7 +40,7 @@ final readonly class DonutChartBuilder
     /**
      * @var list<string>
      */
-    private const COLORS = [
+    private const array COLORS = [
         'var(--pm-donut-color-0)',
         'var(--pm-donut-color-1)',
         'var(--pm-donut-color-2)',

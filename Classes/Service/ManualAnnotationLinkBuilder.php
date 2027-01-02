@@ -40,7 +40,7 @@ use TYPO3\CMS\Core\Type\Bitmask\Permission;
  */
 final readonly class ManualAnnotationLinkBuilder
 {
-    private const TABLE = 'tx_typo3pagemetrics_manual_annotation';
+    private const string TABLE = 'tx_typo3pagemetrics_manual_annotation';
 
     public function __construct(
         private SiteConfigurationReader $configurationReader,

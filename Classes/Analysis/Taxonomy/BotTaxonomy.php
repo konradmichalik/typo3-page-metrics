@@ -33,7 +33,7 @@ final readonly class BotTaxonomy
      *
      * @var list<string>
      */
-    private const AI_CHATBOTS = [
+    private const array AI_CHATBOTS = [
         'ChatGPT-User', 'Claude-User', 'Perplexity-User', 'MistralAI-User',
         'Gemini-Deep-Research', 'GoogleAgent', 'Google-NotebookLM', 'NovaAct',
     ];
@@ -43,7 +43,7 @@ final readonly class BotTaxonomy
      *
      * @var list<string>
      */
-    private const AI_CRAWLERS = [
+    private const array AI_CRAWLERS = [
         'GPTBot', 'OAI-SearchBot', 'ChatGPT-Agent',
         'ClaudeBot', 'Claude-SearchBot', 'anthropic-ai', 'Claude-Web',
         'PerplexityBot', 'CCBot', 'Bytespider',
@@ -59,7 +59,7 @@ final readonly class BotTaxonomy
      *
      * @var list<string>
      */
-    private const SOCIAL_BOTS = [
+    private const array SOCIAL_BOTS = [
         'facebookexternalhit', 'facebookcatalog', 'LinkedInBot', 'Twitterbot',
         'Slackbot', 'WhatsApp', 'TelegramBot', 'Discordbot', 'Pinterest',
         'redditbot', 'Embedly', 'SkypeUriPreview', 'vkShare', 'Iframely',
@@ -70,7 +70,7 @@ final readonly class BotTaxonomy
      *
      * @var list<string>
      */
-    private const SEARCH_BOTS = [
+    private const array SEARCH_BOTS = [
         'Googlebot', 'Storebot-Google', 'Google-InspectionTool', 'AdsBot-Google',
         'bingbot', 'BingPreview', 'Applebot', 'DuckDuckBot',
         'YandexBot', 'Baiduspider', 'Sogou', 'SeznamBot', 'Qwantify', 'Slurp',
@@ -81,7 +81,7 @@ final readonly class BotTaxonomy
      *
      * @var list<string>
      */
-    private const TOOL_BOTS = [
+    private const array TOOL_BOTS = [
         'AhrefsBot', 'SemrushBot', 'MJ12bot', 'DotBot', 'BLEXBot',
         'DataForSeoBot', 'PetalBot', 'Screaming Frog', 'SiteAuditBot',
         'UptimeRobot', 'Pingdom', 'Site24x7', 'StatusCake', 'Uptime-Kuma',
@@ -89,7 +89,7 @@ final readonly class BotTaxonomy
         'Scrapy', 'HeadlessChrome', 'Java/', 'okhttp',
     ];
 
-    private const STATIC_ASSET_PATTERN = '#\.(css|js|mjs|map|png|jpe?g|gif|svg|webp|avif|ico|bmp|'
+    private const string STATIC_ASSET_PATTERN = '#\.(css|js|mjs|map|png|jpe?g|gif|svg|webp|avif|ico|bmp|'
         .'woff2?|ttf|otf|eot|mp4|webm|mp3|zip|gz)(\?|$)#i';
 
     /**
@@ -103,7 +103,7 @@ final readonly class BotTaxonomy
      *
      * @var array<string, string>
      */
-    private const AGENT_DESCRIPTIONS = [
+    private const array AGENT_DESCRIPTIONS = [
         // AI chatbots: fetched live in response to a specific user
         // request, not a bulk crawl.
         'ChatGPT-User' => "Fetches a page live when a ChatGPT user asks about or shares that page's URL.",

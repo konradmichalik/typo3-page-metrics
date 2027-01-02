@@ -56,10 +56,8 @@ final readonly class RouteEnhancerRecordTables
      * TYPO3 and in every database it supports. Checking that here is what
      * lets the value be stored and later queried without re-checking: it
      * comes from a configuration file, which is trusted but not validated.
-     *
-     * @var string
      */
-    private const TABLE_PATTERN = '/^[a-z][a-z0-9_]{0,63}$/';
+    private const string TABLE_PATTERN = '/^[a-z][a-z0-9_]{0,63}$/';
 
     /**
      * Every record table reachable from the enhancers that could have

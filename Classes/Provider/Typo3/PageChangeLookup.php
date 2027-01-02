@@ -49,16 +49,16 @@ use function preg_match;
  */
 class PageChangeLookup
 {
-    private const CONTENT_TABLE = 'tt_content';
-    private const HISTORY_TABLE = 'sys_history';
-    private const PAGES_TABLE = 'pages';
-    private const REDIRECT_TABLE = 'sys_redirect';
+    private const string CONTENT_TABLE = 'tt_content';
+    private const string HISTORY_TABLE = 'sys_history';
+    private const string PAGES_TABLE = 'pages';
+    private const string REDIRECT_TABLE = 'sys_redirect';
 
     /**
      * EXT:redirects writes an internal target in this form, which is the only
      * form that names a page UID without re-resolving a URL.
      */
-    private const INTERNAL_TARGET_PREFIX = 't3://page?uid=';
+    private const string INTERNAL_TARGET_PREFIX = 't3://page?uid=';
 
     public function __construct(
         private readonly ConnectionPool $connectionPool,

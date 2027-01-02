@@ -25,7 +25,7 @@ use TYPO3\CMS\Core\Database\ConnectionPool;
  */
 class ImportStateRepository
 {
-    private const TABLE = 'tx_typo3pagemetrics_import';
+    private const string TABLE = 'tx_typo3pagemetrics_import';
 
     public function __construct(
         private readonly ConnectionPool $connectionPool,

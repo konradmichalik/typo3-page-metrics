@@ -46,13 +46,13 @@ final class SiteBenchmark
      * other page there is, and the comparison says nothing it does not
      * already know.
      */
-    private const MINIMUM_PAGES_FOR_MEDIAN = 2;
+    private const int MINIMUM_PAGES_FOR_MEDIAN = 2;
 
     /**
      * A fifth of four pages is not a fifth. Bands need enough of a field to
      * divide before "the top fifth" describes anything.
      */
-    private const MINIMUM_PAGES_FOR_BAND = 5;
+    private const int MINIMUM_PAGES_FOR_BAND = 5;
 
     /** @var array<int, list<int>> */
     private array $sitePageUids = [];

@@ -29,7 +29,7 @@ use function str_replace;
  */
 final class WidgetPeriodTest extends TestCase
 {
-    private const LL_PREFIX = 'LLL:EXT:typo3_page_metrics/Resources/Private/Language/locallang_mod.xlf:';
+    private const string LL_PREFIX = 'LLL:EXT:typo3_page_metrics/Resources/Private/Language/locallang_mod.xlf:';
 
     public function testKeepsAnOfferedPeriod(): void
     {

@@ -14,7 +14,7 @@
 		}
 	],
 	"require": {
-		"php": "~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0 || ~8.6.0",
+		"php": "~8.3.0 || ~8.4.0 || ~8.5.0 || ~8.6.0",
 		"ext-hash": "*",
 		"ext-json": "*",
 		"ext-zlib": "*",
@@ -67,7 +67,7 @@
 			"typo3/cms-composer-installers": true
 		},
 		"platform": {
-			"php": "8.2"
+			"php": "8.3"
 		},
 		"sort-packages": true
 	},
